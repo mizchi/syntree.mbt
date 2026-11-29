@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "tokenize: simple command" {
-  let tokenizer = BashTokenizer::new("echo hello")
+  let tokenizer = @bash.BashTokenizer::new("echo hello")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Command)
   assert_eq(tokens[1].token_type, Argument)
@@ -14,7 +14,7 @@ test "tokenize: simple command" {
 
 ///|
 test "tokenize: command with options" {
-  let tokenizer = BashTokenizer::new("ls -la")
+  let tokenizer = @bash.BashTokenizer::new("ls -la")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Command)
   assert_eq(tokens[1].token_type, Option)
@@ -22,7 +22,7 @@ test "tokenize: command with options" {
 
 ///|
 test "tokenize: command with long option" {
-  let tokenizer = BashTokenizer::new("grep --color=auto")
+  let tokenizer = @bash.BashTokenizer::new("grep --color=auto")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Command)
   assert_eq(tokens[1].token_type, Option)
@@ -34,28 +34,28 @@ test "tokenize: command with long option" {
 
 ///|
 test "tokenize: if statement" {
-  let tokenizer = BashTokenizer::new("if true; then echo yes; fi")
+  let tokenizer = @bash.BashTokenizer::new("if true; then echo yes; fi")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // if
 }
 
 ///|
 test "tokenize: for loop" {
-  let tokenizer = BashTokenizer::new("for i in 1 2 3; do echo $i; done")
+  let tokenizer = @bash.BashTokenizer::new("for i in 1 2 3; do echo $i; done")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // for
 }
 
 ///|
 test "tokenize: while loop" {
-  let tokenizer = BashTokenizer::new("while true; do sleep 1; done")
+  let tokenizer = @bash.BashTokenizer::new("while true; do sleep 1; done")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // while
 }
 
 ///|
 test "tokenize: function keyword" {
-  let tokenizer = BashTokenizer::new("function foo { echo bar; }")
+  let tokenizer = @bash.BashTokenizer::new("function foo { echo bar; }")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // function
 }
@@ -66,7 +66,7 @@ test "tokenize: function keyword" {
 
 ///|
 test "tokenize: simple variable" {
-  let tokenizer = BashTokenizer::new("echo $HOME")
+  let tokenizer = @bash.BashTokenizer::new("echo $HOME")
   let tokens = tokenizer.tokenize_all()
   let mut found_var = false
   for token in tokens {
@@ -80,7 +80,7 @@ test "tokenize: simple variable" {
 
 ///|
 test "tokenize: braced variable" {
-  let tokenizer = BashTokenizer::new("echo ${PATH}")
+  let tokenizer = @bash.BashTokenizer::new("echo ${PATH}")
   let tokens = tokenizer.tokenize_all()
   let mut found_var = false
   for token in tokens {
@@ -94,7 +94,7 @@ test "tokenize: braced variable" {
 
 ///|
 test "tokenize: special variables" {
-  let tokenizer = BashTokenizer::new("echo $? $! $$ $@")
+  let tokenizer = @bash.BashTokenizer::new("echo $? $! $$ $@")
   let tokens = tokenizer.tokenize_all()
   let mut count = 0
   for token in tokens {
@@ -107,7 +107,7 @@ test "tokenize: special variables" {
 
 ///|
 test "tokenize: positional parameters" {
-  let tokenizer = BashTokenizer::new("echo $1 $2 $0")
+  let tokenizer = @bash.BashTokenizer::new("echo $1 $2 $0")
   let tokens = tokenizer.tokenize_all()
   let mut count = 0
   for token in tokens {
@@ -124,7 +124,7 @@ test "tokenize: positional parameters" {
 
 ///|
 test "tokenize: double quoted string" {
-  let tokenizer = BashTokenizer::new("echo \"hello world\"")
+  let tokenizer = @bash.BashTokenizer::new("echo \"hello world\"")
   let tokens = tokenizer.tokenize_all()
   let mut found_string = false
   for token in tokens {
@@ -138,7 +138,7 @@ test "tokenize: double quoted string" {
 
 ///|
 test "tokenize: single quoted string" {
-  let tokenizer = BashTokenizer::new("echo 'hello world'")
+  let tokenizer = @bash.BashTokenizer::new("echo 'hello world'")
   let tokens = tokenizer.tokenize_all()
   let mut found_string = false
   for token in tokens {
@@ -152,7 +152,7 @@ test "tokenize: single quoted string" {
 
 ///|
 test "tokenize: escaped characters in double quotes" {
-  let tokenizer = BashTokenizer::new("echo \"hello\\nworld\"")
+  let tokenizer = @bash.BashTokenizer::new("echo \"hello\\nworld\"")
   let tokens = tokenizer.tokenize_all()
   let mut found_string = false
   for token in tokens {
@@ -170,7 +170,7 @@ test "tokenize: escaped characters in double quotes" {
 
 ///|
 test "tokenize: pipe" {
-  let tokenizer = BashTokenizer::new("cat file | grep pattern")
+  let tokenizer = @bash.BashTokenizer::new("cat file | grep pattern")
   let tokens = tokenizer.tokenize_all()
   let mut found_pipe = false
   for token in tokens {
@@ -184,7 +184,7 @@ test "tokenize: pipe" {
 
 ///|
 test "tokenize: and operator" {
-  let tokenizer = BashTokenizer::new("cmd1 && cmd2")
+  let tokenizer = @bash.BashTokenizer::new("cmd1 && cmd2")
   let tokens = tokenizer.tokenize_all()
   let mut found_and = false
   for token in tokens {
@@ -198,7 +198,7 @@ test "tokenize: and operator" {
 
 ///|
 test "tokenize: or operator" {
-  let tokenizer = BashTokenizer::new("cmd1 || cmd2")
+  let tokenizer = @bash.BashTokenizer::new("cmd1 || cmd2")
   let tokens = tokenizer.tokenize_all()
   let mut found_or = false
   for token in tokens {
@@ -212,7 +212,7 @@ test "tokenize: or operator" {
 
 ///|
 test "tokenize: redirect" {
-  let tokenizer = BashTokenizer::new("echo hello > output.txt")
+  let tokenizer = @bash.BashTokenizer::new("echo hello > output.txt")
   let tokens = tokenizer.tokenize_all()
   let mut found_redirect = false
   for token in tokens {
@@ -226,7 +226,7 @@ test "tokenize: redirect" {
 
 ///|
 test "tokenize: append redirect" {
-  let tokenizer = BashTokenizer::new("echo hello >> output.txt")
+  let tokenizer = @bash.BashTokenizer::new("echo hello >> output.txt")
   let tokens = tokenizer.tokenize_all()
   let mut found_redirect = false
   for token in tokens {
@@ -240,7 +240,7 @@ test "tokenize: append redirect" {
 
 ///|
 test "tokenize: stderr redirect" {
-  let tokenizer = BashTokenizer::new("cmd 2>&1")
+  let tokenizer = @bash.BashTokenizer::new("cmd 2>&1")
   let tokens = tokenizer.tokenize_all()
   let mut found_redirect = false
   for token in tokens {
@@ -254,7 +254,7 @@ test "tokenize: stderr redirect" {
 
 ///|
 test "tokenize: background" {
-  let tokenizer = BashTokenizer::new("sleep 10 &")
+  let tokenizer = @bash.BashTokenizer::new("sleep 10 &")
   let tokens = tokenizer.tokenize_all()
   let mut found_bg = false
   for token in tokens {
@@ -272,7 +272,7 @@ test "tokenize: background" {
 
 ///|
 test "tokenize: command substitution" {
-  let tokenizer = BashTokenizer::new("echo $(pwd)")
+  let tokenizer = @bash.BashTokenizer::new("echo $(pwd)")
   let tokens = tokenizer.tokenize_all()
   let mut found_sub = false
   for token in tokens {
@@ -286,7 +286,7 @@ test "tokenize: command substitution" {
 
 ///|
 test "tokenize: arithmetic expansion" {
-  let tokenizer = BashTokenizer::new("echo $((1 + 2))")
+  let tokenizer = @bash.BashTokenizer::new("echo $((1 + 2))")
   let tokens = tokenizer.tokenize_all()
   let mut found_arith = false
   for token in tokens {
@@ -304,21 +304,21 @@ test "tokenize: arithmetic expansion" {
 
 ///|
 test "tokenize: comment" {
-  let tokenizer = BashTokenizer::new("# this is a comment")
+  let tokenizer = @bash.BashTokenizer::new("# this is a comment")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Comment)
 }
 
 ///|
 test "tokenize: shebang" {
-  let tokenizer = BashTokenizer::new("#!/bin/bash\necho hello")
+  let tokenizer = @bash.BashTokenizer::new("#!/bin/bash\necho hello")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Shebang)
 }
 
 ///|
 test "tokenize: inline comment" {
-  let tokenizer = BashTokenizer::new("echo hello # comment")
+  let tokenizer = @bash.BashTokenizer::new("echo hello # comment")
   let tokens = tokenizer.tokenize_all()
   let mut found_comment = false
   for token in tokens {
@@ -336,7 +336,7 @@ test "tokenize: inline comment" {
 
 ///|
 test "tokenize: pipeline" {
-  let tokenizer = BashTokenizer::new("cat file | grep pattern | wc -l")
+  let tokenizer = @bash.BashTokenizer::new("cat file | grep pattern | wc -l")
   let tokens = tokenizer.tokenize_all()
   let mut pipe_count = 0
   for token in tokens {
@@ -349,7 +349,7 @@ test "tokenize: pipeline" {
 
 ///|
 test "tokenize: variable assignment" {
-  let tokenizer = BashTokenizer::new("NAME=value")
+  let tokenizer = @bash.BashTokenizer::new("NAME=value")
   let tokens = tokenizer.tokenize_all()
   let mut found_eq = false
   for token in tokens {
@@ -363,7 +363,7 @@ test "tokenize: variable assignment" {
 
 ///|
 test "tokenize: test brackets" {
-  let tokenizer = BashTokenizer::new("[[ -f file ]]")
+  let tokenizer = @bash.BashTokenizer::new("[[ -f file ]]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, DoubleBracket)
 }
@@ -374,19 +374,19 @@ test "tokenize: test brackets" {
 
 ///|
 test "highlight: produces tokens" {
-  let tokens = highlight_bash("echo hello")
+  let tokens = @bash.highlight_bash("echo hello")
   assert_true(tokens.length() >= 2)
 }
 
 ///|
 test "highlight: shebang highlighted" {
-  let tokens = highlight_bash("#!/bin/bash")
+  let tokens = @bash.highlight_bash("#!/bin/bash")
   assert_eq(tokens.length(), 1)
 }
 
 ///|
 test "highlight: comment highlighted" {
-  let tokens = highlight_bash("# comment")
+  let tokens = @bash.highlight_bash("# comment")
   assert_eq(tokens.length(), 1)
 }
 
@@ -396,13 +396,13 @@ test "highlight: comment highlighted" {
 
 ///|
 test "html_output: contains spans" {
-  let html = highlight_bash_to_html("echo $HOME")
+  let html = @bash.highlight_bash_to_html("echo $HOME")
   assert_true(html.contains("<span"))
 }
 
 ///|
 test "html_output: handles empty input" {
-  let html = highlight_bash_to_html("")
+  let html = @bash.highlight_bash_to_html("")
   assert_eq(html, "")
 }
 
@@ -412,28 +412,28 @@ test "html_output: handles empty input" {
 
 ///|
 test "edge: empty command" {
-  let tokenizer = BashTokenizer::new("")
+  let tokenizer = @bash.BashTokenizer::new("")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 0)
 }
 
 ///|
 test "edge: only whitespace" {
-  let tokenizer = BashTokenizer::new("   \t  ")
+  let tokenizer = @bash.BashTokenizer::new("   \t  ")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 0)
 }
 
 ///|
 test "edge: unclosed double quote" {
-  let tokenizer = BashTokenizer::new("echo \"unclosed")
+  let tokenizer = @bash.BashTokenizer::new("echo \"unclosed")
   let tokens = tokenizer.tokenize_all()
   assert_true(tokens.length() >= 1)
 }
 
 ///|
 test "edge: unclosed single quote" {
-  let tokenizer = BashTokenizer::new("echo 'unclosed")
+  let tokenizer = @bash.BashTokenizer::new("echo 'unclosed")
   let tokens = tokenizer.tokenize_all()
   assert_true(tokens.length() >= 1)
 }

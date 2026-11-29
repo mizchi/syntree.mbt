@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "TsTokenizer tokenizes simple function" {
-  let tokenizer = TsTokenizer::new("function foo() {}")
+  let tokenizer = @typescript.TsTokenizer::new("function foo() {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 6)
   assert_eq(tokens[0].token_type, Keyword) // function
@@ -19,7 +19,7 @@ test "TsTokenizer tokenizes simple function" {
 
 ///|
 test "TsTokenizer tokenizes variable declaration" {
-  let tokenizer = TsTokenizer::new("const x = 42;")
+  let tokenizer = @typescript.TsTokenizer::new("const x = 42;")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   assert_eq(tokens[0].token_type, Keyword) // const
@@ -31,7 +31,7 @@ test "TsTokenizer tokenizes variable declaration" {
 
 ///|
 test "TsTokenizer tokenizes strings" {
-  let tokenizer = TsTokenizer::new("\"hello\" 'world' `template`")
+  let tokenizer = @typescript.TsTokenizer::new("\"hello\" 'world' `template`")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, String)
@@ -41,7 +41,7 @@ test "TsTokenizer tokenizes strings" {
 
 ///|
 test "TsTokenizer tokenizes numbers" {
-  let tokenizer = TsTokenizer::new("123 0xFF 0b101 1.5e10 42n")
+  let tokenizer = @typescript.TsTokenizer::new("123 0xFF 0b101 1.5e10 42n")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   for token in tokens {
@@ -51,7 +51,7 @@ test "TsTokenizer tokenizes numbers" {
 
 ///|
 test "TsTokenizer tokenizes keywords" {
-  let tokenizer = TsTokenizer::new(
+  let tokenizer = @typescript.TsTokenizer::new(
     "if else function class const let async await",
   )
   let tokens = tokenizer.tokenize_all()
@@ -63,7 +63,7 @@ test "TsTokenizer tokenizes keywords" {
 
 ///|
 test "TsTokenizer tokenizes boolean and null" {
-  let tokenizer = TsTokenizer::new("true false null undefined")
+  let tokenizer = @typescript.TsTokenizer::new("true false null undefined")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   assert_eq(tokens[0].token_type, True)
@@ -75,7 +75,7 @@ test "TsTokenizer tokenizes boolean and null" {
 ///|
 test "TsTokenizer tokenizes operators" {
   // Test operators in realistic contexts
-  let tokenizer = TsTokenizer::new("+ - * === !== => ?? ?.")
+  let tokenizer = @typescript.TsTokenizer::new("+ - * === !== => ?? ?.")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 8)
   for token in tokens {
@@ -86,7 +86,7 @@ test "TsTokenizer tokenizes operators" {
 ///|
 test "TsTokenizer tokenizes division operator" {
   // Division needs an operand before it (otherwise it's regex)
-  let tokenizer = TsTokenizer::new("a / b")
+  let tokenizer = @typescript.TsTokenizer::new("a / b")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Identifier) // a
@@ -96,7 +96,7 @@ test "TsTokenizer tokenizes division operator" {
 
 ///|
 test "TsTokenizer tokenizes line comment" {
-  let tokenizer = TsTokenizer::new("x // comment\ny")
+  let tokenizer = @typescript.TsTokenizer::new("x // comment\ny")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Identifier) // x
@@ -106,7 +106,7 @@ test "TsTokenizer tokenizes line comment" {
 
 ///|
 test "TsTokenizer tokenizes block comment" {
-  let tokenizer = TsTokenizer::new("x /* comment */ y")
+  let tokenizer = @typescript.TsTokenizer::new("x /* comment */ y")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Identifier) // x
@@ -116,7 +116,7 @@ test "TsTokenizer tokenizes block comment" {
 
 ///|
 test "TsTokenizer tokenizes arrow function" {
-  let tokenizer = TsTokenizer::new("(x) => x + 1")
+  let tokenizer = @typescript.TsTokenizer::new("(x) => x + 1")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 7)
   assert_eq(tokens[0].token_type, ParenOpen) // (
@@ -130,7 +130,7 @@ test "TsTokenizer tokenizes arrow function" {
 
 ///|
 test "TsTokenizer tokenizes TypeScript interface" {
-  let tokenizer = TsTokenizer::new("interface Foo { name: string }")
+  let tokenizer = @typescript.TsTokenizer::new("interface Foo { name: string }")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // interface
   assert_eq(tokens[1].token_type, Identifier) // Foo
@@ -143,7 +143,7 @@ test "TsTokenizer tokenizes TypeScript interface" {
 
 ///|
 test "TsTokenizer tokenizes template literal with interpolation" {
-  let tokenizer = TsTokenizer::new("`Hello ${name}!`")
+  let tokenizer = @typescript.TsTokenizer::new("`Hello ${name}!`")
   let tokens = tokenizer.tokenize_all()
 
   // Template literal with interpolation: TemplateHead, Identifier, TemplateTail
@@ -155,7 +155,7 @@ test "TsTokenizer tokenizes template literal with interpolation" {
 
 ///|
 test "TsTokenizer handles escaped strings" {
-  let tokenizer = TsTokenizer::new("\"hello\\\"world\"")
+  let tokenizer = @typescript.TsTokenizer::new("\"hello\\\"world\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, String)
@@ -169,7 +169,7 @@ test "TsTokenizer handles escaped strings" {
 
 ///|
 test "highlight_typescript returns tokens for simple code" {
-  let tokens = highlight_typescript("const x = 1;")
+  let tokens = @typescript.highlight_typescript("const x = 1;")
   assert_true(tokens.length() > 0)
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Keyword)) // const
@@ -180,7 +180,7 @@ test "highlight_typescript returns tokens for simple code" {
 
 ///|
 test "highlight_typescript handles comments" {
-  let tokens = highlight_typescript("x // comment")
+  let tokens = @typescript.highlight_typescript("x // comment")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::VariableName)) // x
   assert_true(tags.contains(@syntree.HighlightTag::Comment)) // // comment
@@ -188,14 +188,14 @@ test "highlight_typescript handles comments" {
 
 ///|
 test "highlight_typescript handles boolean" {
-  let tokens = highlight_typescript("true false")
+  let tokens = @typescript.highlight_typescript("true false")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Bool))
 }
 
 ///|
 test "highlight_typescript_to_html generates correct HTML" {
-  let html = highlight_typescript_to_html("const x = 1;")
+  let html = @typescript.highlight_typescript_to_html("const x = 1;")
   assert_true(html.contains("<span class=\"hl-keyword\">const</span>"))
   assert_true(html.contains("<span class=\"hl-variable\">x</span>"))
   assert_true(html.contains("<span class=\"hl-number\">1</span>"))
@@ -203,14 +203,14 @@ test "highlight_typescript_to_html generates correct HTML" {
 
 ///|
 test "highlight_typescript_to_html escapes HTML" {
-  let html = highlight_typescript_to_html("const x = \"<script>\";")
+  let html = @typescript.highlight_typescript_to_html("const x = \"<script>\";")
   assert_true(html.contains("&lt;script&gt;"))
 }
 
 ///|
 test "highlight_javascript is alias for highlight_typescript" {
-  let ts_tokens = highlight_typescript("const x = 1;")
-  let js_tokens = highlight_javascript("const x = 1;")
+  let ts_tokens = @typescript.highlight_typescript("const x = 1;")
+  let js_tokens = @typescript.highlight_javascript("const x = 1;")
   assert_eq(ts_tokens.length(), js_tokens.length())
 }
 
@@ -221,7 +221,7 @@ test "highlight_javascript is alias for highlight_typescript" {
 ///|
 test "tokens have correct positions" {
   let source = "const x = 42;"
-  let tokenizer = TsTokenizer::new(source)
+  let tokenizer = @typescript.TsTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
 
   // const at 0-5
@@ -256,7 +256,7 @@ test "TsTokenizer handles real code" {
     #|  const response = await fetch(url);
     #|  return response.json();
     #|}
-  let tokenizer = TsTokenizer::new(code)
+  let tokenizer = @typescript.TsTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
 
   // Should have many tokens
@@ -292,7 +292,7 @@ test "TsTokenizer handles real code" {
 
 ///|
 test "TsTokenizer tokenizes simple JSX element" {
-  let tokenizer = TsTokenizer::new("const x = <div>hello</div>")
+  let tokenizer = @typescript.TsTokenizer::new("const x = <div>hello</div>")
   let tokens = tokenizer.tokenize_all()
 
   // Should have: const, x, =, <, div, >, hello, </, div, >
@@ -315,7 +315,7 @@ test "TsTokenizer tokenizes simple JSX element" {
 
 ///|
 test "TsTokenizer tokenizes self-closing JSX" {
-  let tokenizer = TsTokenizer::new("return <br/>")
+  let tokenizer = @typescript.TsTokenizer::new("return <br/>")
   let tokens = tokenizer.tokenize_all()
   let has_jsx_tag_open = tokens.iter().any(fn(t) { t.token_type == JsxTagOpen })
   let has_jsx_tag_name = tokens.iter().any(fn(t) { t.token_type == JsxTagName })
@@ -329,7 +329,9 @@ test "TsTokenizer tokenizes self-closing JSX" {
 
 ///|
 test "TsTokenizer tokenizes JSX with attributes" {
-  let tokenizer = TsTokenizer::new("return <div className=\"foo\">text</div>")
+  let tokenizer = @typescript.TsTokenizer::new(
+    "return <div className=\"foo\">text</div>",
+  )
   let tokens = tokenizer.tokenize_all()
   let has_jsx_attribute = tokens
     .iter()
@@ -343,7 +345,7 @@ test "TsTokenizer tokenizes JSX with attributes" {
 
 ///|
 test "TsTokenizer tokenizes JSX expression" {
-  let tokenizer = TsTokenizer::new("return <div>{value}</div>")
+  let tokenizer = @typescript.TsTokenizer::new("return <div>{value}</div>")
   let tokens = tokenizer.tokenize_all()
   let has_jsx_expr_start = tokens
     .iter()
@@ -357,7 +359,7 @@ test "TsTokenizer tokenizes JSX expression" {
 
 ///|
 test "TsTokenizer tokenizes JSX text content" {
-  let tokenizer = TsTokenizer::new("return <p>Hello World</p>")
+  let tokenizer = @typescript.TsTokenizer::new("return <p>Hello World</p>")
   let tokens = tokenizer.tokenize_all()
   let has_jsx_text = tokens.iter().any(fn(t) { t.token_type == JsxText })
   assert_true(has_jsx_text)
@@ -365,7 +367,9 @@ test "TsTokenizer tokenizes JSX text content" {
 
 ///|
 test "TsTokenizer handles nested JSX" {
-  let tokenizer = TsTokenizer::new("return <div><span>nested</span></div>")
+  let tokenizer = @typescript.TsTokenizer::new(
+    "return <div><span>nested</span></div>",
+  )
   let tokens = tokenizer.tokenize_all()
 
   // Count JSX tag opens (should be at least 2: div, span)
@@ -379,7 +383,7 @@ test "TsTokenizer handles nested JSX" {
 ///|
 test "TsTokenizer distinguishes JSX from comparison" {
   // This should NOT be JSX - it's a comparison
-  let tokenizer = TsTokenizer::new("if (x < 10) {}")
+  let tokenizer = @typescript.TsTokenizer::new("if (x < 10) {}")
   let tokens = tokenizer.tokenize_all()
 
   // Should have Operator for <, not JsxTagOpen
@@ -391,7 +395,7 @@ test "TsTokenizer distinguishes JSX from comparison" {
 
 ///|
 test "highlight_typescript handles JSX" {
-  let tokens = highlight_typescript("const x = <div>hello</div>")
+  let tokens = @typescript.highlight_typescript("const x = <div>hello</div>")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Keyword)) // const
   assert_true(tags.contains(@syntree.HighlightTag::TagBracket)) // < > </
@@ -400,7 +404,7 @@ test "highlight_typescript handles JSX" {
 
 ///|
 test "highlight_typescript_to_html generates correct JSX HTML" {
-  let html = highlight_typescript_to_html("return <div>text</div>")
+  let html = @typescript.highlight_typescript_to_html("return <div>text</div>")
   assert_true(html.contains("<span class=\"hl-keyword\">return</span>"))
   assert_true(html.contains("<span class=\"hl-tag-bracket\">"))
   assert_true(html.contains("<span class=\"hl-tag\">div</span>"))
@@ -412,7 +416,7 @@ test "highlight_typescript_to_html generates correct JSX HTML" {
 
 ///|
 test "TsTokenizer tokenizes simple decorator" {
-  let tokenizer = TsTokenizer::new("@Component")
+  let tokenizer = @typescript.TsTokenizer::new("@Component")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Decorator)
@@ -420,7 +424,7 @@ test "TsTokenizer tokenizes simple decorator" {
 
 ///|
 test "TsTokenizer tokenizes decorator with dot notation" {
-  let tokenizer = TsTokenizer::new("@angular.Component")
+  let tokenizer = @typescript.TsTokenizer::new("@angular.Component")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Decorator)
@@ -435,7 +439,7 @@ test "TsTokenizer tokenizes decorator with dot notation" {
 
 ///|
 test "TsTokenizer tokenizes decorator on class" {
-  let tokenizer = TsTokenizer::new("@Injectable() class Service {}")
+  let tokenizer = @typescript.TsTokenizer::new("@Injectable() class Service {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Decorator) // @Injectable
   assert_eq(tokens[1].token_type, ParenOpen) // (
@@ -449,7 +453,7 @@ test "TsTokenizer tokenizes decorator on class" {
 
 ///|
 test "TsTokenizer tokenizes private field" {
-  let tokenizer = TsTokenizer::new("#privateField")
+  let tokenizer = @typescript.TsTokenizer::new("#privateField")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, PrivateId)
@@ -457,7 +461,7 @@ test "TsTokenizer tokenizes private field" {
 
 ///|
 test "TsTokenizer tokenizes private field in class" {
-  let tokenizer = TsTokenizer::new("class Foo { #secret = 42 }")
+  let tokenizer = @typescript.TsTokenizer::new("class Foo { #secret = 42 }")
   let tokens = tokenizer.tokenize_all()
   let has_private = tokens.iter().any(fn(t) { t.token_type == PrivateId })
   assert_true(has_private)
@@ -465,7 +469,7 @@ test "TsTokenizer tokenizes private field in class" {
 
 ///|
 test "TsTokenizer tokenizes private method call" {
-  let tokenizer = TsTokenizer::new("this.#method()")
+  let tokenizer = @typescript.TsTokenizer::new("this.#method()")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // this
   assert_eq(tokens[1].token_type, Dot) // .
@@ -478,7 +482,7 @@ test "TsTokenizer tokenizes private method call" {
 
 ///|
 test "TsTokenizer tokenizes simple template literal" {
-  let tokenizer = TsTokenizer::new("`hello world`")
+  let tokenizer = @typescript.TsTokenizer::new("`hello world`")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, TemplateString)
@@ -486,7 +490,7 @@ test "TsTokenizer tokenizes simple template literal" {
 
 ///|
 test "TsTokenizer tokenizes template with multiple interpolations" {
-  let tokenizer = TsTokenizer::new("`${a} + ${b} = ${c}`")
+  let tokenizer = @typescript.TsTokenizer::new("`${a} + ${b} = ${c}`")
   let tokens = tokenizer.tokenize_all()
 
   // TemplateHead ${, a, TemplateMiddle ${, b, TemplateMiddle ${, c, TemplateTail
@@ -502,7 +506,7 @@ test "TsTokenizer tokenizes template with multiple interpolations" {
 
 ///|
 test "TsTokenizer tokenizes template with expression" {
-  let tokenizer = TsTokenizer::new("`result: ${x + 1}`")
+  let tokenizer = @typescript.TsTokenizer::new("`result: ${x + 1}`")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TemplateHead) // `result: ${
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -513,14 +517,14 @@ test "TsTokenizer tokenizes template with expression" {
 
 ///|
 test "highlight_typescript handles decorators" {
-  let tokens = highlight_typescript("@Component class Foo {}")
+  let tokens = @typescript.highlight_typescript("@Component class Foo {}")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Meta))
 }
 
 ///|
 test "highlight_typescript handles private fields" {
-  let tokens = highlight_typescript("this.#field")
+  let tokens = @typescript.highlight_typescript("this.#field")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::PrivateName))
 }
@@ -531,7 +535,7 @@ test "highlight_typescript handles private fields" {
 
 ///|
 test "TsTokenizer tokenizes simple regex" {
-  let tokenizer = TsTokenizer::new("const re = /abc/g")
+  let tokenizer = @typescript.TsTokenizer::new("const re = /abc/g")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   assert_true(has_regex)
@@ -548,7 +552,7 @@ test "TsTokenizer tokenizes simple regex" {
 
 ///|
 test "TsTokenizer tokenizes regex with multiple flags" {
-  let tokenizer = TsTokenizer::new("const re = /pattern/gim")
+  let tokenizer = @typescript.TsTokenizer::new("const re = /pattern/gim")
   let tokens = tokenizer.tokenize_all()
   let regex_token = tokens.iter().find_first(fn(t) { t.token_type == Regex })
   assert_true(regex_token is Some(_))
@@ -561,7 +565,7 @@ test "TsTokenizer tokenizes regex with multiple flags" {
 
 ///|
 test "TsTokenizer tokenizes regex with escapes" {
-  let tokenizer = TsTokenizer::new("const re = /a\\/b/")
+  let tokenizer = @typescript.TsTokenizer::new("const re = /a\\/b/")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   assert_true(has_regex)
@@ -569,7 +573,7 @@ test "TsTokenizer tokenizes regex with escapes" {
 
 ///|
 test "TsTokenizer tokenizes regex with character class" {
-  let tokenizer = TsTokenizer::new("const re = /[a-z]/")
+  let tokenizer = @typescript.TsTokenizer::new("const re = /[a-z]/")
   let tokens = tokenizer.tokenize_all()
   let regex_token = tokens.iter().find_first(fn(t) { t.token_type == Regex })
   assert_true(regex_token is Some(_))
@@ -578,7 +582,7 @@ test "TsTokenizer tokenizes regex with character class" {
 ///|
 test "TsTokenizer tokenizes regex with slash in character class" {
   // /[/]/ should work - the / inside [] doesn't end the regex
-  let tokenizer = TsTokenizer::new("const re = /[/]/")
+  let tokenizer = @typescript.TsTokenizer::new("const re = /[/]/")
   let tokens = tokenizer.tokenize_all()
   let regex_token = tokens.iter().find_first(fn(t) { t.token_type == Regex })
   assert_true(regex_token is Some(_))
@@ -592,7 +596,7 @@ test "TsTokenizer tokenizes regex with slash in character class" {
 ///|
 test "TsTokenizer distinguishes regex from division" {
   // a / b should be division, not regex
-  let tokenizer = TsTokenizer::new("x / y")
+  let tokenizer = @typescript.TsTokenizer::new("x / y")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   let has_operator = tokens.iter().any(fn(t) { t.token_type == Operator })
@@ -602,7 +606,7 @@ test "TsTokenizer distinguishes regex from division" {
 
 ///|
 test "TsTokenizer handles regex after return" {
-  let tokenizer = TsTokenizer::new("return /test/")
+  let tokenizer = @typescript.TsTokenizer::new("return /test/")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   assert_true(has_regex)
@@ -610,7 +614,7 @@ test "TsTokenizer handles regex after return" {
 
 ///|
 test "TsTokenizer handles regex after assignment" {
-  let tokenizer = TsTokenizer::new("x = /test/")
+  let tokenizer = @typescript.TsTokenizer::new("x = /test/")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   assert_true(has_regex)
@@ -618,7 +622,7 @@ test "TsTokenizer handles regex after assignment" {
 
 ///|
 test "TsTokenizer handles regex in function call" {
-  let tokenizer = TsTokenizer::new("match(/test/g)")
+  let tokenizer = @typescript.TsTokenizer::new("match(/test/g)")
   let tokens = tokenizer.tokenize_all()
   let has_regex = tokens.iter().any(fn(t) { t.token_type == Regex })
   assert_true(has_regex)
@@ -626,7 +630,7 @@ test "TsTokenizer handles regex in function call" {
 
 ///|
 test "highlight_typescript handles regex" {
-  let tokens = highlight_typescript("const re = /test/gi")
+  let tokens = @typescript.highlight_typescript("const re = /test/gi")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Regexp))
 }
@@ -638,7 +642,7 @@ test "highlight_typescript handles regex" {
 ///|
 test "TsTokenizer::save_state and from_state work correctly" {
   let source = "const x = 1; const y = 2;"
-  let tokenizer = TsTokenizer::new(source)
+  let tokenizer = @typescript.TsTokenizer::new(source)
 
   // Tokenize first part
   let _ = tokenizer.next_token() // const
@@ -651,7 +655,7 @@ test "TsTokenizer::save_state and from_state work correctly" {
   let state = tokenizer.save_state()
 
   // Create new tokenizer from state
-  let tokenizer2 = TsTokenizer::from_state(source, state)
+  let tokenizer2 = @typescript.TsTokenizer::from_state(source, state)
   let token = tokenizer2.next_token()
   assert_true(token is Some(_))
   assert_eq(token.unwrap().token_type, Keyword) // const
@@ -660,7 +664,7 @@ test "TsTokenizer::save_state and from_state work correctly" {
 ///|
 test "TokenCache creates tokens for all lines" {
   let source = "const x = 1;\nconst y = 2;"
-  let cache = TokenCache::new(source)
+  let cache = @typescript.TokenCache::new(source)
 
   // Should have tokens
   let all_tokens = cache.all_tokens()
@@ -673,7 +677,7 @@ test "TokenCache creates tokens for all lines" {
 ///|
 test "TokenCache::get_line_tokens returns correct tokens" {
   let source = "const x = 1;"
-  let cache = TokenCache::new(source)
+  let cache = @typescript.TokenCache::new(source)
   let line0_tokens = cache.get_line_tokens(0)
   assert_true(line0_tokens.length() > 0)
 
@@ -684,7 +688,7 @@ test "TokenCache::get_line_tokens returns correct tokens" {
 ///|
 test "TokenCache::update re-tokenizes from edit point" {
   let source1 = "const x = 1;\nconst y = 2;"
-  let cache = TokenCache::new(source1)
+  let cache = @typescript.TokenCache::new(source1)
   let initial_count = cache.all_tokens().length()
 
   // Modify second line
@@ -704,7 +708,7 @@ test "TokenCache::update re-tokenizes from edit point" {
 
 ///|
 test "TsTokenizer tokenizes spread operator" {
-  let tokenizer = TsTokenizer::new("...args")
+  let tokenizer = @typescript.TsTokenizer::new("...args")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, Spread)
@@ -713,7 +717,7 @@ test "TsTokenizer tokenizes spread operator" {
 
 ///|
 test "TsTokenizer tokenizes spread in array" {
-  let tokenizer = TsTokenizer::new("[...arr, 1]")
+  let tokenizer = @typescript.TsTokenizer::new("[...arr, 1]")
   let tokens = tokenizer.tokenize_all()
   let has_spread = tokens.iter().any(fn(t) { t.token_type == Spread })
   assert_true(has_spread)
@@ -721,7 +725,7 @@ test "TsTokenizer tokenizes spread in array" {
 
 ///|
 test "TsTokenizer tokenizes spread in object" {
-  let tokenizer = TsTokenizer::new("{...obj}")
+  let tokenizer = @typescript.TsTokenizer::new("{...obj}")
   let tokens = tokenizer.tokenize_all()
   let has_spread = tokens.iter().any(fn(t) { t.token_type == Spread })
   assert_true(has_spread)
@@ -729,7 +733,7 @@ test "TsTokenizer tokenizes spread in object" {
 
 ///|
 test "TsTokenizer tokenizes spread in function call" {
-  let tokenizer = TsTokenizer::new("fn(...items)")
+  let tokenizer = @typescript.TsTokenizer::new("fn(...items)")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Identifier) // fn
   assert_eq(tokens[1].token_type, ParenOpen) // (
@@ -739,7 +743,7 @@ test "TsTokenizer tokenizes spread in function call" {
 
 ///|
 test "TsTokenizer distinguishes spread from dots" {
-  let tokenizer = TsTokenizer::new("a.b..c")
+  let tokenizer = @typescript.TsTokenizer::new("a.b..c")
   let tokens = tokenizer.tokenize_all()
 
   // a, ., b, ., ., c (no spread - only 2 dots)
@@ -754,7 +758,7 @@ test "TsTokenizer distinguishes spread from dots" {
 
 ///|
 test "highlight_typescript handles spread operator" {
-  let tokens = highlight_typescript("[...arr]")
+  let tokens = @typescript.highlight_typescript("[...arr]")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::Operator))
 }
@@ -765,7 +769,7 @@ test "highlight_typescript handles spread operator" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in decimal" {
-  let tokenizer = TsTokenizer::new("const x = 1_000_000")
+  let tokenizer = @typescript.TsTokenizer::new("const x = 1_000_000")
   let tokens = tokenizer.tokenize_all()
   let num_token = tokens.iter().find_first(fn(t) { t.token_type == Number })
   assert_true(num_token is Some(_))
@@ -778,7 +782,7 @@ test "TsTokenizer tokenizes numeric separator in decimal" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in hex" {
-  let tokenizer = TsTokenizer::new("0xFF_FF_FF")
+  let tokenizer = @typescript.TsTokenizer::new("0xFF_FF_FF")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -786,7 +790,7 @@ test "TsTokenizer tokenizes numeric separator in hex" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in binary" {
-  let tokenizer = TsTokenizer::new("0b1010_1010")
+  let tokenizer = @typescript.TsTokenizer::new("0b1010_1010")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -794,7 +798,7 @@ test "TsTokenizer tokenizes numeric separator in binary" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in octal" {
-  let tokenizer = TsTokenizer::new("0o777_777")
+  let tokenizer = @typescript.TsTokenizer::new("0o777_777")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -802,7 +806,7 @@ test "TsTokenizer tokenizes numeric separator in octal" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in float" {
-  let tokenizer = TsTokenizer::new("1_000.123_456")
+  let tokenizer = @typescript.TsTokenizer::new("1_000.123_456")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -810,7 +814,7 @@ test "TsTokenizer tokenizes numeric separator in float" {
 
 ///|
 test "TsTokenizer tokenizes numeric separator in exponent" {
-  let tokenizer = TsTokenizer::new("1e1_000")
+  let tokenizer = @typescript.TsTokenizer::new("1e1_000")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -822,7 +826,9 @@ test "TsTokenizer tokenizes numeric separator in exponent" {
 
 ///|
 test "TsTokenizer tokenizes primitive type names" {
-  let tokenizer = TsTokenizer::new("string number boolean bigint symbol")
+  let tokenizer = @typescript.TsTokenizer::new(
+    "string number boolean bigint symbol",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   for token in tokens {
@@ -833,7 +839,7 @@ test "TsTokenizer tokenizes primitive type names" {
 ///|
 test "TsTokenizer tokenizes special type names" {
   // void is a keyword (void 0), so we test the others
-  let tokenizer = TsTokenizer::new("any unknown never object")
+  let tokenizer = @typescript.TsTokenizer::new("any unknown never object")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   for token in tokens {
@@ -843,7 +849,7 @@ test "TsTokenizer tokenizes special type names" {
 
 ///|
 test "TsTokenizer tokenizes utility type names" {
-  let tokenizer = TsTokenizer::new("Array Map Set Promise Record")
+  let tokenizer = @typescript.TsTokenizer::new("Array Map Set Promise Record")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   for token in tokens {
@@ -853,7 +859,7 @@ test "TsTokenizer tokenizes utility type names" {
 
 ///|
 test "TsTokenizer tokenizes type annotation" {
-  let tokenizer = TsTokenizer::new("const x: number = 42")
+  let tokenizer = @typescript.TsTokenizer::new("const x: number = 42")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // const
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -865,7 +871,9 @@ test "TsTokenizer tokenizes type annotation" {
 
 ///|
 test "TsTokenizer tokenizes function with typed params" {
-  let tokenizer = TsTokenizer::new("function foo(x: string): number")
+  let tokenizer = @typescript.TsTokenizer::new(
+    "function foo(x: string): number",
+  )
   let tokens = tokenizer.tokenize_all()
   let has_string = tokens.iter().any(fn(t) { t.token_type == TypeName })
   let has_number = tokens.iter().any(fn(t) { t.token_type == TypeName })
@@ -875,7 +883,7 @@ test "TsTokenizer tokenizes function with typed params" {
 
 ///|
 test "TsTokenizer tokenizes generic types" {
-  let tokenizer = TsTokenizer::new("Array<string>")
+  let tokenizer = @typescript.TsTokenizer::new("Array<string>")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TypeName) // Array
   assert_eq(tokens[1].token_type, Operator) // <
@@ -885,7 +893,7 @@ test "TsTokenizer tokenizes generic types" {
 
 ///|
 test "highlight_typescript handles type names" {
-  let tokens = highlight_typescript("const x: string = 'hello'")
+  let tokens = @typescript.highlight_typescript("const x: string = 'hello'")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::TypeName))
 }

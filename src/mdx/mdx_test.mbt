@@ -5,10 +5,10 @@
 // Helper Functions
 // =============================================================================
 
-fn token_types(source : String) -> Array[MdxTokenType] {
-  let tokenizer = MdxTokenizer::new(source)
+fn token_types(source : String) -> Array[@mdx.MdxTokenType] {
+  let tokenizer = @mdx.MdxTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
-  let types : Array[MdxTokenType] = []
+  let types : Array[@mdx.MdxTokenType] = []
   for token in tokens {
     types.push(token.token_type)
   }
@@ -17,7 +17,7 @@ fn token_types(source : String) -> Array[MdxTokenType] {
 
 ///|
 fn token_texts(source : String) -> Array[String] {
-  let tokenizer = MdxTokenizer::new(source)
+  let tokenizer = @mdx.MdxTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
   let texts : Array[String] = []
   for token in tokens {
@@ -585,14 +585,14 @@ test "tokenize blog post structure" {
 ///|
 test "highlight MDX returns tokens" {
   let source = "# Hello\n\n<Button>Click</Button>"
-  let tokens = highlight_mdx(source)
+  let tokens = @mdx.highlight_mdx(source)
   assert_true(tokens.length() > 0)
 }
 
 ///|
 test "highlight_mdx_to_html generates HTML" {
   let source = "# Hello"
-  let html = highlight_mdx_to_html(source)
+  let html = @mdx.highlight_mdx_to_html(source)
   assert_true(html.contains("<span"))
 }
 
@@ -604,14 +604,14 @@ test "highlight complex MDX" {
     #|# Title
     #|
     #|<Button onClick={handler}>Click</Button>
-  let tokens = highlight_mdx(source)
+  let tokens = @mdx.highlight_mdx(source)
   assert_true(tokens.length() > 5)
 }
 
 ///|
 test "highlight preserves positions" {
   let source = "# Hello"
-  let tokens = highlight_mdx(source)
+  let tokens = @mdx.highlight_mdx(source)
   for token in tokens {
     assert_true(token.from >= 0)
     assert_true(token.to <= source.length())

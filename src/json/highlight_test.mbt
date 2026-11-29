@@ -10,7 +10,7 @@ test "@syntree.HighlightTag::to_class returns correct class names" {
 
 ///|
 test "highlight_json returns tokens for simple object" {
-  let tokens = highlight_json("{\"a\": 1}")
+  let tokens = @json.highlight_json("{\"a\": 1}")
   assert_true(tokens.length() > 0)
 
   // Should have: brace, property, punctuation, number, brace
@@ -22,7 +22,7 @@ test "highlight_json returns tokens for simple object" {
 
 ///|
 test "highlight_json handles keywords" {
-  let tokens = highlight_json("[true, false, null]")
+  let tokens = @json.highlight_json("[true, false, null]")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(Bool)) // true, false
   assert_true(tags.contains(Null)) // null
@@ -30,7 +30,7 @@ test "highlight_json handles keywords" {
 
 ///|
 test "highlight_json_to_html generates correct HTML" {
-  let html = highlight_json_to_html("{\"x\": 1}")
+  let html = @json.highlight_json_to_html("{\"x\": 1}")
 
   // Should contain span elements with classes
   assert_true(html.contains("<span class=\"hl-brace\">{</span>"))
@@ -42,7 +42,7 @@ test "highlight_json_to_html generates correct HTML" {
 test "tokens_to_html escapes HTML" {
   // Test with content that needs escaping
   let source = "{\"a\": \"<b>\"}"
-  let html = highlight_json_to_html(source)
+  let html = @json.highlight_json_to_html(source)
 
   // Should escape < and >
   assert_true(html.contains("&lt;b&gt;"))
@@ -51,7 +51,7 @@ test "tokens_to_html escapes HTML" {
 ///|
 test "highlight tokens have correct positions" {
   let source = "{\"ab\": 42}"
-  let tokens = highlight_json(source)
+  let tokens = @json.highlight_json(source)
 
   // Find the property name token
   let prop_token = tokens.iter().find_first(fn(t) { t.tag == PropertyName })
@@ -86,7 +86,7 @@ test "Highlighter can be customized" {
 ///|
 test "highlight_json handles nested structures" {
   let source = "{\"obj\": {\"arr\": [1, 2]}}"
-  let tokens = highlight_json(source)
+  let tokens = @json.highlight_json(source)
 
   // Should have multiple braces and brackets
   let brace_count = tokens.iter().filter(fn(t) { t.tag == Brace }).count()
@@ -98,7 +98,7 @@ test "highlight_json handles nested structures" {
 ///|
 test "highlight_json handles strings" {
   let source = "{\"key\": \"value\"}"
-  let tokens = highlight_json(source)
+  let tokens = @json.highlight_json(source)
 
   // Should have one PropertyName and one String
   let prop_count = tokens.iter().filter(fn(t) { t.tag == PropertyName }).count()
