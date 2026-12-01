@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "NodeType::new creates regular node type" {
-  let nt = NodeType::new(1, "Identifier")
+  let nt = @syntree.NodeType::new(1, "Identifier")
   assert_eq(nt.id, 1)
   assert_eq(nt.name, "Identifier")
   assert_eq(nt.is_error, false)
@@ -14,7 +14,7 @@ test "NodeType::new creates regular node type" {
 
 ///|
 test "NodeType::error creates error node type" {
-  let nt = NodeType::error(0)
+  let nt = @syntree.NodeType::error(0)
   assert_eq(nt.id, 0)
   assert_eq(nt.name, "Error")
   assert_eq(nt.is_error, true)
@@ -26,8 +26,8 @@ test "NodeType::error creates error node type" {
 
 ///|
 test "Tree::leaf creates leaf node" {
-  let nt = NodeType::new(1, "Number")
-  let tree = Tree::leaf(nt, 0, 5)
+  let nt = @syntree.NodeType::new(1, "Number")
+  let tree = @syntree.Tree::leaf(nt, 0, 5)
   assert_eq(tree.from(), 0)
   assert_eq(tree.to(), 5)
   assert_eq(tree.length(), 5)
@@ -37,11 +37,11 @@ test "Tree::leaf creates leaf node" {
 
 ///|
 test "Tree::node creates node with children" {
-  let num_type = NodeType::new(1, "Number")
-  let expr_type = NodeType::new(2, "BinaryExpression")
-  let left = Tree::leaf(num_type, 0, 1)
-  let right = Tree::leaf(num_type, 4, 5)
-  let tree = Tree::node(expr_type, 0, 5, [left, right])
+  let num_type = @syntree.NodeType::new(1, "Number")
+  let expr_type = @syntree.NodeType::new(2, "BinaryExpression")
+  let left = @syntree.Tree::leaf(num_type, 0, 1)
+  let right = @syntree.Tree::leaf(num_type, 4, 5)
+  let tree = @syntree.Tree::node(expr_type, 0, 5, [left, right])
   assert_eq(tree.from(), 0)
   assert_eq(tree.to(), 5)
   assert_eq(tree.children().length(), 2)
@@ -50,11 +50,11 @@ test "Tree::node creates node with children" {
 ///|
 test "Tree::resolve finds deepest node at position" {
   // Build tree: BinaryExpr(Num(0-1), Num(4-5))
-  let num_type = NodeType::new(1, "Number")
-  let expr_type = NodeType::new(2, "BinaryExpression")
-  let left = Tree::leaf(num_type, 0, 1)
-  let right = Tree::leaf(num_type, 4, 5)
-  let tree = Tree::node(expr_type, 0, 5, [left, right])
+  let num_type = @syntree.NodeType::new(1, "Number")
+  let expr_type = @syntree.NodeType::new(2, "BinaryExpression")
+  let left = @syntree.Tree::leaf(num_type, 0, 1)
+  let right = @syntree.Tree::leaf(num_type, 4, 5)
+  let tree = @syntree.Tree::node(expr_type, 0, 5, [left, right])
 
   // Position 0 should resolve to left child
   let resolved = tree.resolve(0)
@@ -85,12 +85,12 @@ test "Tree::resolve finds deepest node at position" {
 
 ///|
 test "TreeCursor navigates tree" {
-  let num_type = NodeType::new(1, "Number")
-  let expr_type = NodeType::new(2, "BinaryExpression")
-  let left = Tree::leaf(num_type, 0, 1)
-  let right = Tree::leaf(num_type, 4, 5)
-  let tree = Tree::node(expr_type, 0, 5, [left, right])
-  let cursor = TreeCursor::new(tree)
+  let num_type = @syntree.NodeType::new(1, "Number")
+  let expr_type = @syntree.NodeType::new(2, "BinaryExpression")
+  let left = @syntree.Tree::leaf(num_type, 0, 1)
+  let right = @syntree.Tree::leaf(num_type, 4, 5)
+  let tree = @syntree.Tree::node(expr_type, 0, 5, [left, right])
+  let cursor = @syntree.TreeCursor::new(tree)
 
   // Start at root
   assert_true(cursor.at_root())
@@ -122,11 +122,11 @@ test "TreeCursor navigates tree" {
 
 ///|
 test "TreeCursor::reset returns to root" {
-  let num_type = NodeType::new(1, "Number")
-  let expr_type = NodeType::new(2, "Expr")
-  let child = Tree::leaf(num_type, 0, 1)
-  let tree = Tree::node(expr_type, 0, 1, [child])
-  let cursor = TreeCursor::new(tree)
+  let num_type = @syntree.NodeType::new(1, "Number")
+  let expr_type = @syntree.NodeType::new(2, "Expr")
+  let child = @syntree.Tree::leaf(num_type, 0, 1)
+  let tree = @syntree.Tree::node(expr_type, 0, 1, [child])
+  let cursor = @syntree.TreeCursor::new(tree)
   assert_true(cursor.first_child())
   assert_eq(cursor.depth(), 1)
   cursor.reset()
@@ -140,14 +140,14 @@ test "TreeCursor::reset returns to root" {
 
 ///|
 test "Tree::iter visits all nodes depth-first" {
-  let a_type = NodeType::new(1, "A")
-  let b_type = NodeType::new(2, "B")
-  let c_type = NodeType::new(3, "C")
+  let a_type = @syntree.NodeType::new(1, "A")
+  let b_type = @syntree.NodeType::new(2, "B")
+  let c_type = @syntree.NodeType::new(3, "C")
 
   // Tree: A(B, C)
-  let b = Tree::leaf(b_type, 0, 1)
-  let c = Tree::leaf(c_type, 1, 2)
-  let a = Tree::node(a_type, 0, 2, [b, c])
+  let b = @syntree.Tree::leaf(b_type, 0, 1)
+  let c = @syntree.Tree::leaf(c_type, 1, 2)
+  let a = @syntree.Tree::node(a_type, 0, 2, [b, c])
   let names : Array[String] = []
   for node in a.iter() {
     match node.node_type() {
@@ -167,8 +167,11 @@ test "Tree::iter visits all nodes depth-first" {
 
 ///|
 test "TreeBuffer stores nodes compactly" {
-  let types = [NodeType::new(1, "Num"), NodeType::new(2, "Op")]
-  let buffer = TreeBuffer::new(types)
+  let types = [
+    @syntree.NodeType::new(1, "Num"),
+    @syntree.NodeType::new(2, "Op"),
+  ]
+  let buffer = @syntree.TreeBuffer::new(types)
   assert_eq(buffer.node_count(), 0)
   buffer.push_leaf(1, 0, 3)
   assert_eq(buffer.node_count(), 1)
@@ -187,8 +190,8 @@ test "TreeBuffer stores nodes compactly" {
 
 ///|
 test "TreeBuffer stores multiple nodes" {
-  let types = [NodeType::new(1, "A"), NodeType::new(2, "B")]
-  let buffer = TreeBuffer::new(types)
+  let types = [@syntree.NodeType::new(1, "A"), @syntree.NodeType::new(2, "B")]
+  let buffer = @syntree.TreeBuffer::new(types)
   buffer.push_leaf(1, 0, 5)
   buffer.push_leaf(2, 5, 10)
   buffer.push_leaf(1, 10, 15)
@@ -209,8 +212,8 @@ test "TreeBuffer stores multiple nodes" {
 
 ///|
 test "TreeBuffer::get_node returns None for invalid index" {
-  let types = [NodeType::new(1, "A")]
-  let buffer = TreeBuffer::new(types)
+  let types = [@syntree.NodeType::new(1, "A")]
+  let buffer = @syntree.TreeBuffer::new(types)
   buffer.push_leaf(1, 0, 5)
   assert_true(buffer.get_node(0) is Some(_))
   assert_true(buffer.get_node(1) is None)
@@ -223,15 +226,15 @@ test "TreeBuffer::get_node returns None for invalid index" {
 
 ///|
 test "Tree::length returns correct length" {
-  let nt = NodeType::new(1, "Test")
-  let tree = Tree::leaf(nt, 10, 25)
+  let nt = @syntree.NodeType::new(1, "Test")
+  let tree = @syntree.Tree::leaf(nt, 10, 25)
   assert_eq(tree.length(), 15)
 }
 
 ///|
 test "Tree::node with empty children" {
-  let nt = NodeType::new(1, "Empty")
-  let tree = Tree::node(nt, 0, 10, [])
+  let nt = @syntree.NodeType::new(1, "Empty")
+  let tree = @syntree.Tree::node(nt, 0, 10, [])
   assert_eq(tree.children().length(), 0)
   assert_eq(tree.from(), 0)
   assert_eq(tree.to(), 10)
@@ -239,19 +242,19 @@ test "Tree::node with empty children" {
 
 ///|
 test "Tree::node_type returns None for Buffered" {
-  let types = [NodeType::new(1, "A")]
-  let buffer = TreeBuffer::new(types)
+  let types = [@syntree.NodeType::new(1, "A")]
+  let buffer = @syntree.TreeBuffer::new(types)
   buffer.push_leaf(1, 0, 5)
-  let tree = Tree::Buffered(buffer~, from=0, to=5)
+  let tree = @syntree.Tree::Buffered(buffer~, from=0, to=5)
   assert_true(tree.node_type() is None)
 }
 
 ///|
 test "Tree::children returns empty for Buffered" {
-  let types = [NodeType::new(1, "A")]
-  let buffer = TreeBuffer::new(types)
+  let types = [@syntree.NodeType::new(1, "A")]
+  let buffer = @syntree.TreeBuffer::new(types)
   buffer.push_leaf(1, 0, 5)
-  let tree = Tree::Buffered(buffer~, from=0, to=5)
+  let tree = @syntree.Tree::Buffered(buffer~, from=0, to=5)
   assert_eq(tree.children().length(), 0)
 }
 
@@ -261,9 +264,9 @@ test "Tree::children returns empty for Buffered" {
 
 ///|
 test "TreeCursor on leaf node" {
-  let nt = NodeType::new(1, "Leaf")
-  let tree = Tree::leaf(nt, 0, 5)
-  let cursor = TreeCursor::new(tree)
+  let nt = @syntree.NodeType::new(1, "Leaf")
+  let tree = @syntree.Tree::leaf(nt, 0, 5)
+  let cursor = @syntree.TreeCursor::new(tree)
   assert_eq(cursor.name(), "Leaf")
   assert_false(cursor.first_child())
   assert_false(cursor.next_sibling())
@@ -272,13 +275,13 @@ test "TreeCursor on leaf node" {
 
 ///|
 test "TreeCursor handles single-level tree" {
-  let root_type = NodeType::new(1, "Root")
-  let child_type = NodeType::new(2, "Child")
-  let c1 = Tree::leaf(child_type, 0, 1)
-  let c2 = Tree::leaf(child_type, 1, 2)
-  let c3 = Tree::leaf(child_type, 2, 3)
-  let root = Tree::node(root_type, 0, 3, [c1, c2, c3])
-  let cursor = TreeCursor::new(root)
+  let root_type = @syntree.NodeType::new(1, "Root")
+  let child_type = @syntree.NodeType::new(2, "Child")
+  let c1 = @syntree.Tree::leaf(child_type, 0, 1)
+  let c2 = @syntree.Tree::leaf(child_type, 1, 2)
+  let c3 = @syntree.Tree::leaf(child_type, 2, 3)
+  let root = @syntree.Tree::node(root_type, 0, 3, [c1, c2, c3])
+  let cursor = @syntree.TreeCursor::new(root)
 
   // Go to first child
   assert_true(cursor.first_child())
@@ -304,12 +307,12 @@ test "TreeCursor handles single-level tree" {
 
 ///|
 test "Tree::resolve at boundary positions" {
-  let num_type = NodeType::new(1, "Number")
-  let expr_type = NodeType::new(2, "Expr")
+  let num_type = @syntree.NodeType::new(1, "Number")
+  let expr_type = @syntree.NodeType::new(2, "Expr")
 
   // Tree: Expr(0-10) contains Number(2-5)
-  let num = Tree::leaf(num_type, 2, 5)
-  let expr = Tree::node(expr_type, 0, 10, [num])
+  let num = @syntree.Tree::leaf(num_type, 2, 5)
+  let expr = @syntree.Tree::node(expr_type, 0, 10, [num])
 
   // Position 0 - at start of expr but before num
   let r0 = expr.resolve(0)
@@ -343,16 +346,16 @@ test "Tree::resolve at boundary positions" {
 
 ///|
 test "Tree::resolve with multiple children" {
-  let num_type = NodeType::new(1, "Num")
-  let op_type = NodeType::new(2, "Op")
-  let expr_type = NodeType::new(3, "BinExpr")
+  let num_type = @syntree.NodeType::new(1, "Num")
+  let op_type = @syntree.NodeType::new(2, "Op")
+  let expr_type = @syntree.NodeType::new(3, "BinExpr")
 
   // BinExpr(0-9): Num(0-2), Op(3-4), Num(5-8)
   // Using non-overlapping ranges to avoid boundary ambiguity
-  let left = Tree::leaf(num_type, 0, 2)
-  let op = Tree::leaf(op_type, 3, 4)
-  let right = Tree::leaf(num_type, 5, 8)
-  let expr = Tree::node(expr_type, 0, 9, [left, op, right])
+  let left = @syntree.Tree::leaf(num_type, 0, 2)
+  let op = @syntree.Tree::leaf(op_type, 3, 4)
+  let right = @syntree.Tree::leaf(num_type, 5, 8)
+  let expr = @syntree.Tree::node(expr_type, 0, 9, [left, op, right])
 
   // Position in left
   let r1 = expr.resolve(1)
@@ -380,8 +383,8 @@ test "Tree::resolve with multiple children" {
 
 ///|
 test "Tree::iter on empty tree" {
-  let nt = NodeType::new(1, "Empty")
-  let tree = Tree::node(nt, 0, 0, [])
+  let nt = @syntree.NodeType::new(1, "Empty")
+  let tree = @syntree.Tree::node(nt, 0, 0, [])
   let count = tree.iter().count()
   assert_eq(count, 1) // Just the root
 }
@@ -389,16 +392,16 @@ test "Tree::iter on empty tree" {
 ///|
 test "Tree::iter visits in correct order" {
   // Build a specific tree structure
-  let a = NodeType::new(1, "A")
-  let b = NodeType::new(2, "B")
-  let c = NodeType::new(3, "C")
-  let d = NodeType::new(4, "D")
+  let a = @syntree.NodeType::new(1, "A")
+  let b = @syntree.NodeType::new(2, "B")
+  let c = @syntree.NodeType::new(3, "C")
+  let d = @syntree.NodeType::new(4, "D")
 
   // Structure: A(B(D), C)
-  let d_node = Tree::leaf(d, 0, 1)
-  let b_node = Tree::node(b, 0, 2, [d_node])
-  let c_node = Tree::leaf(c, 2, 3)
-  let a_node = Tree::node(a, 0, 3, [b_node, c_node])
+  let d_node = @syntree.Tree::leaf(d, 0, 1)
+  let b_node = @syntree.Tree::node(b, 0, 2, [d_node])
+  let c_node = @syntree.Tree::leaf(c, 2, 3)
+  let a_node = @syntree.Tree::node(a, 0, 3, [b_node, c_node])
   let names : Array[String] = []
   for node in a_node.iter() {
     match node.node_type() {
@@ -421,8 +424,8 @@ test "Tree::iter visits in correct order" {
 
 ///|
 /// Simple mock highlighter for testing
-fn mock_highlight(source : String) -> Array[HighlightToken] {
-  let tokens : Array[HighlightToken] = []
+fn mock_highlight(source : String) -> Array[@syntree.HighlightToken] {
+  let tokens : Array[@syntree.HighlightToken] = []
   let chars = source.to_array()
   let mut i = 0
   while i < chars.length() {
@@ -432,13 +435,17 @@ fn mock_highlight(source : String) -> Array[HighlightToken] {
       while i < chars.length() && chars[i] >= 'a' && chars[i] <= 'z' {
         i += 1
       }
-      tokens.push(HighlightToken::new(start, i, HighlightTag::Keyword))
+      tokens.push(
+        @syntree.HighlightToken::new(start, i, @syntree.HighlightTag::Keyword),
+      )
     } else if c >= '0' && c <= '9' {
       let start = i
       while i < chars.length() && chars[i] >= '0' && chars[i] <= '9' {
         i += 1
       }
-      tokens.push(HighlightToken::new(start, i, HighlightTag::Number))
+      tokens.push(
+        @syntree.HighlightToken::new(start, i, @syntree.HighlightTag::Number),
+      )
     } else {
       i += 1
     }
@@ -449,7 +456,7 @@ fn mock_highlight(source : String) -> Array[HighlightToken] {
 ///|
 test "LineCache::new creates cache from source" {
   let source = "foo bar\nbaz 123"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 2)
   assert_eq(cache.get_source(), source)
 }
@@ -457,29 +464,29 @@ test "LineCache::new creates cache from source" {
 ///|
 test "LineCache distributes tokens to lines" {
   let source = "abc\n123\nxyz"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 3)
 
   // Line 0: "abc" -> one keyword token
   let line0 = cache.get_line_tokens(0)
   assert_eq(line0.length(), 1)
-  assert_eq(line0[0].tag, HighlightTag::Keyword)
+  assert_eq(line0[0].tag, @syntree.HighlightTag::Keyword)
 
   // Line 1: "123" -> one number token
   let line1 = cache.get_line_tokens(1)
   assert_eq(line1.length(), 1)
-  assert_eq(line1[0].tag, HighlightTag::Number)
+  assert_eq(line1[0].tag, @syntree.HighlightTag::Number)
 
   // Line 2: "xyz" -> one keyword token
   let line2 = cache.get_line_tokens(2)
   assert_eq(line2.length(), 1)
-  assert_eq(line2[0].tag, HighlightTag::Keyword)
+  assert_eq(line2[0].tag, @syntree.HighlightTag::Keyword)
 }
 
 ///|
 test "LineCache::all_tokens returns flattened tokens" {
   let source = "abc 123"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   let all = cache.all_tokens()
   assert_eq(all.length(), 2)
 }
@@ -487,7 +494,7 @@ test "LineCache::all_tokens returns flattened tokens" {
 ///|
 test "LineCache::get_line_tokens returns empty for invalid line" {
   let source = "test"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.get_line_tokens(-1).length(), 0)
   assert_eq(cache.get_line_tokens(100).length(), 0)
 }
@@ -495,7 +502,7 @@ test "LineCache::get_line_tokens returns empty for invalid line" {
 ///|
 test "LineCache handles empty source" {
   let source = ""
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 1)
   assert_eq(cache.get_line_tokens(0).length(), 0)
 }
@@ -503,7 +510,7 @@ test "LineCache handles empty source" {
 ///|
 test "LineCache handles single line" {
   let source = "hello world"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 1)
   let tokens = cache.get_line_tokens(0)
   assert_eq(tokens.length(), 2) // "hello" and "world"
@@ -512,7 +519,7 @@ test "LineCache handles single line" {
 ///|
 test "LineCache::update re-tokenizes from edit line" {
   let source = "aaa\nbbb\nccc"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 3)
 
   // Update middle line
@@ -523,13 +530,13 @@ test "LineCache::update re-tokenizes from edit line" {
   // Line 1 should now have number token
   let line1 = cache.get_line_tokens(1)
   assert_eq(line1.length(), 1)
-  assert_eq(line1[0].tag, HighlightTag::Number)
+  assert_eq(line1[0].tag, @syntree.HighlightTag::Number)
 }
 
 ///|
 test "LineCache::rebuild replaces entire cache" {
   let source = "old"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 1)
   cache.rebuild("new\ndata", mock_highlight)
   assert_eq(cache.line_count(), 2)
@@ -539,7 +546,7 @@ test "LineCache::rebuild replaces entire cache" {
 ///|
 test "LineCache handles consecutive empty lines" {
   let source = "a\n\n\nb"
-  let cache = LineCache::new(source, mock_highlight)
+  let cache = @syntree.LineCache::new(source, mock_highlight)
   assert_eq(cache.line_count(), 4)
   assert_eq(cache.get_line_tokens(0).length(), 1) // "a"
   assert_eq(cache.get_line_tokens(1).length(), 0) // empty

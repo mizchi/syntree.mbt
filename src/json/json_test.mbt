@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "JsonTokenizer tokenizes simple object" {
-  let tokenizer = JsonTokenizer::new("{\"a\": 1}")
+  let tokenizer = @json.JsonTokenizer::new("{\"a\": 1}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   assert_eq(tokens[0].node_type, BraceOpen)
@@ -18,7 +18,7 @@ test "JsonTokenizer tokenizes simple object" {
 
 ///|
 test "JsonTokenizer tokenizes array" {
-  let tokenizer = JsonTokenizer::new("[1, 2, 3]")
+  let tokenizer = @json.JsonTokenizer::new("[1, 2, 3]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 7)
   assert_eq(tokens[0].node_type, BracketOpen)
@@ -32,7 +32,7 @@ test "JsonTokenizer tokenizes array" {
 
 ///|
 test "JsonTokenizer tokenizes keywords" {
-  let tokenizer = JsonTokenizer::new("[true, false, null]")
+  let tokenizer = @json.JsonTokenizer::new("[true, false, null]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 7)
   assert_eq(tokens[1].node_type, True)
@@ -42,7 +42,7 @@ test "JsonTokenizer tokenizes keywords" {
 
 ///|
 test "JsonTokenizer tokenizes numbers" {
-  let tokenizer = JsonTokenizer::new("[123, -45, 3.14, 1e10]")
+  let tokenizer = @json.JsonTokenizer::new("[123, -45, 3.14, 1e10]")
   let tokens = tokenizer.tokenize_all()
 
   // Check all numbers are recognized
@@ -54,7 +54,7 @@ test "JsonTokenizer tokenizes numbers" {
 
 ///|
 test "JsonTokenizer tokenizes strings with escapes" {
-  let tokenizer = JsonTokenizer::new("[\"hello\", \"with\\\"quote\"]")
+  let tokenizer = @json.JsonTokenizer::new("[\"hello\", \"with\\\"quote\"]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[1].node_type, String)
   assert_eq(tokens[3].node_type, String)
@@ -66,7 +66,7 @@ test "JsonTokenizer tokenizes strings with escapes" {
 
 ///|
 test "parse_json parses simple value" {
-  let tree = parse_json("123")
+  let tree = @json.parse_json("123")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   assert_eq(doc.node_type().unwrap().name, "JsonDocument")
@@ -74,7 +74,7 @@ test "parse_json parses simple value" {
 
 ///|
 test "parse_json parses object" {
-  let tree = parse_json("{\"name\": \"test\"}")
+  let tree = @json.parse_json("{\"name\": \"test\"}")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   assert_eq(doc.node_type().unwrap().name, "JsonDocument")
@@ -87,7 +87,7 @@ test "parse_json parses object" {
 
 ///|
 test "parse_json parses nested structure" {
-  let tree = parse_json("{\"arr\": [1, 2]}")
+  let tree = @json.parse_json("{\"arr\": [1, 2]}")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let obj = doc.children()[0]
@@ -101,7 +101,7 @@ test "parse_json parses nested structure" {
 
 ///|
 test "parse_json parses array" {
-  let tree = parse_json("[1, true, null]")
+  let tree = @json.parse_json("[1, true, null]")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let arr = doc.children()[0]
@@ -114,7 +114,7 @@ test "parse_json parses array" {
 
 ///|
 test "TreeCursor traverses JSON tree" {
-  let tree = parse_json("{\"a\": 1}")
+  let tree = @json.parse_json("{\"a\": 1}")
   assert_true(tree is Some(_))
   let cursor = @syntree.TreeCursor::new(tree.unwrap())
   assert_eq(cursor.name(), "JsonDocument")
@@ -135,7 +135,7 @@ test "TreeCursor traverses JSON tree" {
 ///|
 test "Tree::resolve finds node at position" {
   let input = "{\"a\": 123}"
-  let tree = parse_json(input)
+  let tree = @json.parse_json(input)
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
 
@@ -147,7 +147,7 @@ test "Tree::resolve finds node at position" {
 
 ///|
 test "Tree::iter visits all nodes" {
-  let tree = parse_json("{\"x\": 1}")
+  let tree = @json.parse_json("{\"x\": 1}")
   assert_true(tree is Some(_))
   let names : Array[String] = []
   for node in tree.unwrap().iter() {
@@ -172,7 +172,7 @@ test "Tree::iter visits all nodes" {
 ///|
 test "tokens have correct positions" {
   let input = "{\"ab\": 42}"
-  let tokenizer = JsonTokenizer::new(input)
+  let tokenizer = @json.JsonTokenizer::new(input)
   let tokens = tokenizer.tokenize_all()
 
   // { is at position 0
@@ -199,7 +199,7 @@ test "tokens have correct positions" {
 ///|
 test "parsed tree has correct spans" {
   let input = "{\"ab\": 42}"
-  let tree = parse_json(input)
+  let tree = @json.parse_json(input)
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   assert_eq(doc.from(), 0)
@@ -215,7 +215,7 @@ test "parsed tree has correct spans" {
 
 ///|
 test "parse_json handles empty object" {
-  let tree = parse_json("{}")
+  let tree = @json.parse_json("{}")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let obj = doc.children()[0]
@@ -230,7 +230,7 @@ test "parse_json handles empty object" {
 
 ///|
 test "parse_json handles empty array" {
-  let tree = parse_json("[]")
+  let tree = @json.parse_json("[]")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let arr = doc.children()[0]
@@ -243,7 +243,7 @@ test "parse_json handles empty array" {
 
 ///|
 test "parse_json handles nested arrays" {
-  let tree = parse_json("[[1, 2], [3]]")
+  let tree = @json.parse_json("[[1, 2], [3]]")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let arr = doc.children()[0]
@@ -263,7 +263,7 @@ test "parse_json handles nested arrays" {
 
 ///|
 test "parse_json handles deeply nested structure" {
-  let tree = parse_json("{\"a\": {\"b\": {\"c\": 1}}}")
+  let tree = @json.parse_json("{\"a\": {\"b\": {\"c\": 1}}}")
   assert_true(tree is Some(_))
 
   // Count objects
@@ -283,7 +283,7 @@ test "parse_json handles deeply nested structure" {
 
 ///|
 test "JsonTokenizer handles zero" {
-  let tokenizer = JsonTokenizer::new("0")
+  let tokenizer = @json.JsonTokenizer::new("0")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, Number)
@@ -293,7 +293,7 @@ test "JsonTokenizer handles zero" {
 
 ///|
 test "JsonTokenizer handles negative decimal" {
-  let tokenizer = JsonTokenizer::new("-3.14159")
+  let tokenizer = @json.JsonTokenizer::new("-3.14159")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, Number)
@@ -304,7 +304,7 @@ test "JsonTokenizer handles exponent variations" {
   // Test various exponent formats
   let inputs = ["1e10", "1E10", "1e+10", "1e-10", "1.5e10"]
   for input in inputs {
-    let tokenizer = JsonTokenizer::new(input)
+    let tokenizer = @json.JsonTokenizer::new(input)
     let tokens = tokenizer.tokenize_all()
     assert_eq(tokens.length(), 1)
     assert_eq(tokens[0].node_type, Number)
@@ -317,7 +317,7 @@ test "JsonTokenizer handles exponent variations" {
 
 ///|
 test "JsonTokenizer handles empty string" {
-  let tokenizer = JsonTokenizer::new("\"\"")
+  let tokenizer = @json.JsonTokenizer::new("\"\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, String)
@@ -327,7 +327,7 @@ test "JsonTokenizer handles empty string" {
 
 ///|
 test "JsonTokenizer handles escape sequences" {
-  let tokenizer = JsonTokenizer::new("\"\\n\\t\\r\\\\\"")
+  let tokenizer = @json.JsonTokenizer::new("\"\\n\\t\\r\\\\\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, String)
@@ -335,7 +335,7 @@ test "JsonTokenizer handles escape sequences" {
 
 ///|
 test "JsonTokenizer handles unicode escape" {
-  let tokenizer = JsonTokenizer::new("\"\\u0041\"")
+  let tokenizer = @json.JsonTokenizer::new("\"\\u0041\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, String)
@@ -347,7 +347,7 @@ test "JsonTokenizer handles unicode escape" {
 
 ///|
 test "JsonTokenizer skips various whitespace" {
-  let tokenizer = JsonTokenizer::new("  \t\n\r  123  \t\n  ")
+  let tokenizer = @json.JsonTokenizer::new("  \t\n\r  123  \t\n  ")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].node_type, Number)
@@ -360,7 +360,7 @@ test "parse_json handles multiline input" {
     #|  "name": "test",
     #|  "value": 42
     #|}
-  let tree = parse_json(input)
+  let tree = @json.parse_json(input)
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   let obj = doc.children()[0]
@@ -373,7 +373,7 @@ test "parse_json handles multiline input" {
 
 ///|
 test "parse_json handles multiple properties" {
-  let tree = parse_json("{\"a\": 1, \"b\": 2, \"c\": 3}")
+  let tree = @json.parse_json("{\"a\": 1, \"b\": 2, \"c\": 3}")
   assert_true(tree is Some(_))
 
   // Count properties
@@ -389,7 +389,7 @@ test "parse_json handles multiple properties" {
 
 ///|
 test "parse_json handles mixed value types" {
-  let tree = parse_json(
+  let tree = @json.parse_json(
     "{\"str\": \"hello\", \"num\": 42, \"bool\": true, \"nil\": null}",
   )
   assert_true(tree is Some(_))
@@ -412,7 +412,7 @@ test "parse_json handles mixed value types" {
 
 ///|
 test "TreeCursor full traversal" {
-  let tree = parse_json("{\"a\": [1, 2]}")
+  let tree = @json.parse_json("{\"a\": [1, 2]}")
   assert_true(tree is Some(_))
   let cursor = @syntree.TreeCursor::new(tree.unwrap())
   let visited : Array[String] = []
@@ -440,7 +440,7 @@ test "TreeCursor full traversal" {
 
 ///|
 test "TreeCursor depth tracking" {
-  let tree = parse_json("{\"a\": {\"b\": 1}}")
+  let tree = @json.parse_json("{\"a\": {\"b\": 1}}")
   assert_true(tree is Some(_))
   let cursor = @syntree.TreeCursor::new(tree.unwrap())
 
@@ -470,7 +470,7 @@ test "TreeCursor depth tracking" {
 
 ///|
 test "JsonTokenizer handles invalid characters" {
-  let tokenizer = JsonTokenizer::new("@#$")
+  let tokenizer = @json.JsonTokenizer::new("@#$")
   let tokens = tokenizer.tokenize_all()
 
   // Each invalid char should produce an Error token
@@ -482,14 +482,14 @@ test "JsonTokenizer handles invalid characters" {
 
 ///|
 test "parse_json returns None for empty input" {
-  let tree = parse_json("")
+  let tree = @json.parse_json("")
   assert_true(tree is None)
 }
 
 ///|
 test "parse_json handles trailing content gracefully" {
   // Parser should parse the first valid value
-  let tree = parse_json("123 456")
+  let tree = @json.parse_json("123 456")
   assert_true(tree is Some(_))
   let doc = tree.unwrap()
   // Should have parsed at least the first number

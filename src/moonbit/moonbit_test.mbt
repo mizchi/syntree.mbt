@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "MbtTokenizer tokenizes simple function" {
-  let tokenizer = MbtTokenizer::new("fn foo() -> Int { 42 }")
+  let tokenizer = @moonbit.MbtTokenizer::new("fn foo() -> Int { 42 }")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // fn
   assert_eq(tokens[1].token_type, Identifier) // foo
@@ -21,7 +21,7 @@ test "MbtTokenizer tokenizes simple function" {
 
 ///|
 test "MbtTokenizer tokenizes variable declaration" {
-  let tokenizer = MbtTokenizer::new("let x = 42")
+  let tokenizer = @moonbit.MbtTokenizer::new("let x = 42")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   assert_eq(tokens[0].token_type, Keyword) // let
@@ -32,7 +32,7 @@ test "MbtTokenizer tokenizes variable declaration" {
 
 ///|
 test "MbtTokenizer tokenizes mutable variable" {
-  let tokenizer = MbtTokenizer::new("let mut x = 0")
+  let tokenizer = @moonbit.MbtTokenizer::new("let mut x = 0")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // let
   assert_eq(tokens[1].token_type, Keyword) // mut
@@ -41,7 +41,7 @@ test "MbtTokenizer tokenizes mutable variable" {
 
 ///|
 test "MbtTokenizer tokenizes strings" {
-  let tokenizer = MbtTokenizer::new("\"hello\" 'x' b\"bytes\" b'\\n'")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"hello\" 'x' b\"bytes\" b'\\n'")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   assert_eq(tokens[0].token_type, String) // "hello"
@@ -52,7 +52,7 @@ test "MbtTokenizer tokenizes strings" {
 
 ///|
 test "MbtTokenizer tokenizes numbers" {
-  let tokenizer = MbtTokenizer::new("123 0xFF 0b101 1.5e10 42L")
+  let tokenizer = @moonbit.MbtTokenizer::new("123 0xFF 0b101 1.5e10 42L")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   for token in tokens {
@@ -62,7 +62,9 @@ test "MbtTokenizer tokenizes numbers" {
 
 ///|
 test "MbtTokenizer tokenizes keywords" {
-  let tokenizer = MbtTokenizer::new("fn let if else match while for in")
+  let tokenizer = @moonbit.MbtTokenizer::new(
+    "fn let if else match while for in",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 8)
   for token in tokens {
@@ -72,7 +74,7 @@ test "MbtTokenizer tokenizes keywords" {
 
 ///|
 test "MbtTokenizer tokenizes boolean" {
-  let tokenizer = MbtTokenizer::new("true false")
+  let tokenizer = @moonbit.MbtTokenizer::new("true false")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, True)
@@ -81,7 +83,7 @@ test "MbtTokenizer tokenizes boolean" {
 
 ///|
 test "MbtTokenizer tokenizes type names" {
-  let tokenizer = MbtTokenizer::new("Int String Array Option")
+  let tokenizer = @moonbit.MbtTokenizer::new("Int String Array Option")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   for token in tokens {
@@ -91,7 +93,7 @@ test "MbtTokenizer tokenizes type names" {
 
 ///|
 test "MbtTokenizer tokenizes custom type names" {
-  let tokenizer = MbtTokenizer::new("MyType FooBar")
+  let tokenizer = @moonbit.MbtTokenizer::new("MyType FooBar")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   for token in tokens {
@@ -101,7 +103,7 @@ test "MbtTokenizer tokenizes custom type names" {
 
 ///|
 test "MbtTokenizer tokenizes operators" {
-  let tokenizer = MbtTokenizer::new("+ - * / == != <= >=")
+  let tokenizer = @moonbit.MbtTokenizer::new("+ - * / == != <= >=")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 8)
   for token in tokens {
@@ -111,7 +113,7 @@ test "MbtTokenizer tokenizes operators" {
 
 ///|
 test "MbtTokenizer tokenizes arrow operators" {
-  let tokenizer = MbtTokenizer::new("-> =>")
+  let tokenizer = @moonbit.MbtTokenizer::new("-> =>")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, Arrow)
@@ -120,7 +122,7 @@ test "MbtTokenizer tokenizes arrow operators" {
 
 ///|
 test "MbtTokenizer tokenizes range operator" {
-  let tokenizer = MbtTokenizer::new("0..10")
+  let tokenizer = @moonbit.MbtTokenizer::new("0..10")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Number) // 0
@@ -130,7 +132,7 @@ test "MbtTokenizer tokenizes range operator" {
 
 ///|
 test "MbtTokenizer tokenizes pipe operator" {
-  let tokenizer = MbtTokenizer::new("x |> f")
+  let tokenizer = @moonbit.MbtTokenizer::new("x |> f")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Identifier) // x
@@ -140,7 +142,7 @@ test "MbtTokenizer tokenizes pipe operator" {
 
 ///|
 test "MbtTokenizer tokenizes double colon" {
-  let tokenizer = MbtTokenizer::new("Foo::bar")
+  let tokenizer = @moonbit.MbtTokenizer::new("Foo::bar")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, TypeName) // Foo
@@ -150,7 +152,7 @@ test "MbtTokenizer tokenizes double colon" {
 
 ///|
 test "MbtTokenizer tokenizes line comment" {
-  let tokenizer = MbtTokenizer::new("x // comment\ny")
+  let tokenizer = @moonbit.MbtTokenizer::new("x // comment\ny")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   assert_eq(tokens[0].token_type, Identifier) // x
@@ -160,7 +162,7 @@ test "MbtTokenizer tokenizes line comment" {
 
 ///|
 test "MbtTokenizer tokenizes doc comment" {
-  let tokenizer = MbtTokenizer::new("///| Documentation\nfn foo() {}")
+  let tokenizer = @moonbit.MbtTokenizer::new("///| Documentation\nfn foo() {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, DocComment) // ///| Documentation
   assert_eq(tokens[1].token_type, Keyword) // fn
@@ -168,7 +170,7 @@ test "MbtTokenizer tokenizes doc comment" {
 
 ///|
 test "MbtTokenizer tokenizes raw string" {
-  let tokenizer = MbtTokenizer::new("#|raw string content")
+  let tokenizer = @moonbit.MbtTokenizer::new("#|raw string content")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, RawString)
@@ -176,7 +178,7 @@ test "MbtTokenizer tokenizes raw string" {
 
 ///|
 test "MbtTokenizer tokenizes label" {
-  let tokenizer = MbtTokenizer::new("foo(~label=value)")
+  let tokenizer = @moonbit.MbtTokenizer::new("foo(~label=value)")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Identifier) // foo
   assert_eq(tokens[1].token_type, ParenOpen) // (
@@ -187,7 +189,7 @@ test "MbtTokenizer tokenizes label" {
 
 ///|
 test "MbtTokenizer tokenizes at symbol" {
-  let tokenizer = MbtTokenizer::new("@json.parse")
+  let tokenizer = @moonbit.MbtTokenizer::new("@json.parse")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, At) // @
   assert_eq(tokens[1].token_type, Identifier) // json
@@ -197,7 +199,7 @@ test "MbtTokenizer tokenizes at symbol" {
 
 ///|
 test "MbtTokenizer tokenizes underscore" {
-  let tokenizer = MbtTokenizer::new("match x { _ => 0 }")
+  let tokenizer = @moonbit.MbtTokenizer::new("match x { _ => 0 }")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // match
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -209,7 +211,7 @@ test "MbtTokenizer tokenizes underscore" {
 
 ///|
 test "MbtTokenizer tokenizes question mark" {
-  let tokenizer = MbtTokenizer::new("x?")
+  let tokenizer = @moonbit.MbtTokenizer::new("x?")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, Identifier) // x
@@ -218,7 +220,9 @@ test "MbtTokenizer tokenizes question mark" {
 
 ///|
 test "MbtTokenizer tokenizes struct definition" {
-  let tokenizer = MbtTokenizer::new("struct Point { x : Int, y : Int }")
+  let tokenizer = @moonbit.MbtTokenizer::new(
+    "struct Point { x : Int, y : Int }",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // struct
   assert_eq(tokens[1].token_type, TypeName) // Point
@@ -230,7 +234,7 @@ test "MbtTokenizer tokenizes struct definition" {
 
 ///|
 test "MbtTokenizer tokenizes enum definition" {
-  let tokenizer = MbtTokenizer::new("enum Color { Red, Green, Blue }")
+  let tokenizer = @moonbit.MbtTokenizer::new("enum Color { Red, Green, Blue }")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // enum
   assert_eq(tokens[1].token_type, TypeName) // Color
@@ -240,7 +244,9 @@ test "MbtTokenizer tokenizes enum definition" {
 
 ///|
 test "MbtTokenizer tokenizes trait definition" {
-  let tokenizer = MbtTokenizer::new("trait Show { fn show(self) -> String }")
+  let tokenizer = @moonbit.MbtTokenizer::new(
+    "trait Show { fn show(self) -> String }",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // trait
   assert_eq(tokens[1].token_type, TypeName) // Show
@@ -248,7 +254,9 @@ test "MbtTokenizer tokenizes trait definition" {
 
 ///|
 test "MbtTokenizer tokenizes test block" {
-  let tokenizer = MbtTokenizer::new("test \"name\" { assert_eq(1, 1) }")
+  let tokenizer = @moonbit.MbtTokenizer::new(
+    "test \"name\" { assert_eq(1, 1) }",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // test
   assert_eq(tokens[1].token_type, String) // "name"
@@ -261,7 +269,7 @@ test "MbtTokenizer tokenizes test block" {
 ///|
 test "tokens have correct positions" {
   let source = "let x = 42"
-  let tokenizer = MbtTokenizer::new(source)
+  let tokenizer = @moonbit.MbtTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
 
   // let at 0-3
@@ -295,7 +303,7 @@ test "MbtTokenizer handles real code" {
     #|    fibonacci(n - 1) + fibonacci(n - 2)
     #|  }
     #|}
-  let tokenizer = MbtTokenizer::new(code)
+  let tokenizer = @moonbit.MbtTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
 
   // Should have many tokens
@@ -331,33 +339,35 @@ test "MbtTokenizer handles real code" {
 
 ///|
 test "highlight_moonbit returns tokens" {
-  let tokens = highlight_moonbit("let x = 42")
+  let tokens = @moonbit.highlight_moonbit("let x = 42")
   assert_true(tokens.length() > 0)
 }
 
 ///|
 test "highlight_moonbit_to_html generates HTML" {
-  let html = highlight_moonbit_to_html("fn main { println(\"hello\") }")
+  let html = @moonbit.highlight_moonbit_to_html(
+    "fn main { println(\"hello\") }",
+  )
   assert_true(html.contains("span"))
   assert_true(html.contains("hl-keyword"))
 }
 
 ///|
 test "highlight_moonbit_to_html escapes HTML" {
-  let html = highlight_moonbit_to_html("let x = \"<script>\"")
+  let html = @moonbit.highlight_moonbit_to_html("let x = \"<script>\"")
   assert_true(html.contains("&lt;script&gt;"))
 }
 
 ///|
 test "highlight_moonbit handles type names" {
-  let tokens = highlight_moonbit("let x : Int = 42")
+  let tokens = @moonbit.highlight_moonbit("let x : Int = 42")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::TypeName))
 }
 
 ///|
 test "highlight_moonbit handles doc comments" {
-  let tokens = highlight_moonbit("///| doc\nfn foo() {}")
+  let tokens = @moonbit.highlight_moonbit("///| doc\nfn foo() {}")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::DocComment))
 }
@@ -368,7 +378,7 @@ test "highlight_moonbit handles doc comments" {
 
 ///|
 test "MbtTokenizer tokenizes numeric separator in decimal" {
-  let tokenizer = MbtTokenizer::new("1_000_000")
+  let tokenizer = @moonbit.MbtTokenizer::new("1_000_000")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -376,7 +386,7 @@ test "MbtTokenizer tokenizes numeric separator in decimal" {
 
 ///|
 test "MbtTokenizer tokenizes numeric separator in hex" {
-  let tokenizer = MbtTokenizer::new("0xFF_FF_FF")
+  let tokenizer = @moonbit.MbtTokenizer::new("0xFF_FF_FF")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -384,7 +394,7 @@ test "MbtTokenizer tokenizes numeric separator in hex" {
 
 ///|
 test "MbtTokenizer tokenizes numeric separator in binary" {
-  let tokenizer = MbtTokenizer::new("0b1010_1010")
+  let tokenizer = @moonbit.MbtTokenizer::new("0b1010_1010")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Number)
@@ -396,7 +406,7 @@ test "MbtTokenizer tokenizes numeric separator in binary" {
 
 ///|
 test "MbtTokenizer tokenizes simple string without interpolation" {
-  let tokenizer = MbtTokenizer::new("\"hello world\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"hello world\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, String)
@@ -404,7 +414,7 @@ test "MbtTokenizer tokenizes simple string without interpolation" {
 
 ///|
 test "MbtTokenizer tokenizes string with single interpolation" {
-  let tokenizer = MbtTokenizer::new("\"hello \\{name}!\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"hello \\{name}!\"")
   let tokens = tokenizer.tokenize_all()
 
   // "hello \{ , name, }!"
@@ -416,7 +426,7 @@ test "MbtTokenizer tokenizes string with single interpolation" {
 
 ///|
 test "MbtTokenizer tokenizes string with multiple interpolations" {
-  let tokenizer = MbtTokenizer::new("\"\\{a} + \\{b} = \\{c}\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"\\{a} + \\{b} = \\{c}\"")
   let tokens = tokenizer.tokenize_all()
 
   // "\{ , a, } + \{ , b, } = \{ , c, }"
@@ -432,7 +442,7 @@ test "MbtTokenizer tokenizes string with multiple interpolations" {
 
 ///|
 test "MbtTokenizer tokenizes interpolation with expression" {
-  let tokenizer = MbtTokenizer::new("\"result: \\{x + 1}\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"result: \\{x + 1}\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, StringHead) // "result: \{
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -443,7 +453,7 @@ test "MbtTokenizer tokenizes interpolation with expression" {
 
 ///|
 test "MbtTokenizer tokenizes interpolation with method call" {
-  let tokenizer = MbtTokenizer::new("\"value: \\{x.to_string()}\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"value: \\{x.to_string()}\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, StringHead) // "value: \{
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -456,7 +466,7 @@ test "MbtTokenizer tokenizes interpolation with method call" {
 
 ///|
 test "MbtTokenizer handles escape sequences in interpolated string" {
-  let tokenizer = MbtTokenizer::new("\"line1\\nline2: \\{x}\"")
+  let tokenizer = @moonbit.MbtTokenizer::new("\"line1\\nline2: \\{x}\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, StringHead) // "line1\nline2: \{
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -465,7 +475,7 @@ test "MbtTokenizer handles escape sequences in interpolated string" {
 
 ///|
 test "highlight_moonbit handles string interpolation" {
-  let tokens = highlight_moonbit("println(\"Hello \\{name}!\")")
+  let tokens = @moonbit.highlight_moonbit("println(\"Hello \\{name}!\")")
   let tags = tokens.map(fn(t) { t.tag })
   // Should have string tags for the interpolated parts
   assert_true(tags.contains(@syntree.HighlightTag::String))
@@ -481,7 +491,7 @@ test "MbtTokenizer tokenizes multi-line raw strings" {
     #|#|line one
     #|#|line two
     #|#|line three
-  let tokenizer = MbtTokenizer::new(code)
+  let tokenizer = @moonbit.MbtTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
 
   // Each #| line should be a separate RawString token
@@ -498,7 +508,7 @@ test "MbtTokenizer handles raw string in real code" {
     #|let s =
     #|  #|Hello
     #|  #|World
-  let tokenizer = MbtTokenizer::new(code)
+  let tokenizer = @moonbit.MbtTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
 
   // Should have: let, s, =, #|Hello, #|World
@@ -514,7 +524,7 @@ test "MbtTokenizer handles raw string in real code" {
 
 ///|
 test "MbtTokenizer tokenizes simple $| string" {
-  let tokenizer = MbtTokenizer::new("$|hello world")
+  let tokenizer = @moonbit.MbtTokenizer::new("$|hello world")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, InterpString)
@@ -522,7 +532,7 @@ test "MbtTokenizer tokenizes simple $| string" {
 
 ///|
 test "MbtTokenizer tokenizes $| with interpolation" {
-  let tokenizer = MbtTokenizer::new("$|hello \\{name}!")
+  let tokenizer = @moonbit.MbtTokenizer::new("$|hello \\{name}!")
   let tokens = tokenizer.tokenize_all()
 
   // $|hello \{ , name, }!
@@ -534,7 +544,7 @@ test "MbtTokenizer tokenizes $| with interpolation" {
 
 ///|
 test "MbtTokenizer tokenizes $| with multiple interpolations" {
-  let tokenizer = MbtTokenizer::new("$|\\{a} + \\{b}")
+  let tokenizer = @moonbit.MbtTokenizer::new("$|\\{a} + \\{b}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   assert_eq(tokens[0].token_type, InterpStringHead) // $|\{
@@ -549,7 +559,7 @@ test "MbtTokenizer tokenizes multiple $| lines" {
   let code =
     #|$|line one
     #|$|line two \{x}
-  let tokenizer = MbtTokenizer::new(code)
+  let tokenizer = @moonbit.MbtTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   let interp_count = tokens
     .iter()
@@ -568,7 +578,7 @@ test "MbtTokenizer tokenizes multiple $| lines" {
 
 ///|
 test "highlight_moonbit handles $| strings" {
-  let tokens = highlight_moonbit("$|value: \\{x}")
+  let tokens = @moonbit.highlight_moonbit("$|value: \\{x}")
   let tags = tokens.map(fn(t) { t.tag })
   assert_true(tags.contains(@syntree.HighlightTag::String))
 }

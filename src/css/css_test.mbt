@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "tokenize: tag selector" {
-  let tokenizer = CssTokenizer::new("div {}")
+  let tokenizer = @css.CssTokenizer::new("div {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TagSelector)
   assert_eq(tokens[1].token_type, BraceOpen)
@@ -15,28 +15,28 @@ test "tokenize: tag selector" {
 
 ///|
 test "tokenize: class selector" {
-  let tokenizer = CssTokenizer::new(".container {}")
+  let tokenizer = @css.CssTokenizer::new(".container {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, ClassSelector)
 }
 
 ///|
 test "tokenize: id selector" {
-  let tokenizer = CssTokenizer::new("#main {}")
+  let tokenizer = @css.CssTokenizer::new("#main {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, IdSelector)
 }
 
 ///|
 test "tokenize: universal selector" {
-  let tokenizer = CssTokenizer::new("* {}")
+  let tokenizer = @css.CssTokenizer::new("* {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, UniversalSelector)
 }
 
 ///|
 test "tokenize: pseudo-class" {
-  let tokenizer = CssTokenizer::new("a:hover {}")
+  let tokenizer = @css.CssTokenizer::new("a:hover {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TagSelector)
   assert_eq(tokens[1].token_type, PseudoClass)
@@ -44,7 +44,7 @@ test "tokenize: pseudo-class" {
 
 ///|
 test "tokenize: pseudo-element" {
-  let tokenizer = CssTokenizer::new("p::before {}")
+  let tokenizer = @css.CssTokenizer::new("p::before {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TagSelector)
   assert_eq(tokens[1].token_type, PseudoElement)
@@ -52,7 +52,7 @@ test "tokenize: pseudo-element" {
 
 ///|
 test "tokenize: multiple selectors" {
-  let tokenizer = CssTokenizer::new("div, span, p {}")
+  let tokenizer = @css.CssTokenizer::new("div, span, p {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TagSelector)
   assert_eq(tokens[1].token_type, Comma)
@@ -61,7 +61,7 @@ test "tokenize: multiple selectors" {
 
 ///|
 test "tokenize: child combinator" {
-  let tokenizer = CssTokenizer::new("div > span {}")
+  let tokenizer = @css.CssTokenizer::new("div > span {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, TagSelector)
   assert_eq(tokens[1].token_type, Combinator)
@@ -74,7 +74,7 @@ test "tokenize: child combinator" {
 
 ///|
 test "tokenize: simple property" {
-  let tokenizer = CssTokenizer::new(".foo { color: red; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { color: red; }")
   let tokens = tokenizer.tokenize_all()
 
   // .foo, {, color, :, red, ;, }
@@ -88,7 +88,7 @@ test "tokenize: simple property" {
 
 ///|
 test "tokenize: number with unit" {
-  let tokenizer = CssTokenizer::new(".foo { width: 100px; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { width: 100px; }")
   let tokens = tokenizer.tokenize_all()
 
   // Find number and unit
@@ -108,7 +108,7 @@ test "tokenize: number with unit" {
 
 ///|
 test "tokenize: hex color" {
-  let tokenizer = CssTokenizer::new(".foo { color: #ff0000; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { color: #ff0000; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_color = false
   for token in tokens {
@@ -122,7 +122,7 @@ test "tokenize: hex color" {
 
 ///|
 test "tokenize: short hex color" {
-  let tokenizer = CssTokenizer::new(".foo { color: #fff; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { color: #fff; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_color = false
   for token in tokens {
@@ -136,7 +136,7 @@ test "tokenize: short hex color" {
 
 ///|
 test "tokenize: string value" {
-  let tokenizer = CssTokenizer::new(".foo { content: \"hello\"; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { content: \"hello\"; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_string = false
   for token in tokens {
@@ -150,7 +150,7 @@ test "tokenize: string value" {
 
 ///|
 test "tokenize: url value" {
-  let tokenizer = CssTokenizer::new(".foo { background: url(image.png); }")
+  let tokenizer = @css.CssTokenizer::new(".foo { background: url(image.png); }")
   let tokens = tokenizer.tokenize_all()
   let mut found_url = false
   for token in tokens {
@@ -164,7 +164,7 @@ test "tokenize: url value" {
 
 ///|
 test "tokenize: function value" {
-  let tokenizer = CssTokenizer::new(".foo { color: rgb(255, 0, 0); }")
+  let tokenizer = @css.CssTokenizer::new(".foo { color: rgb(255, 0, 0); }")
   let tokens = tokenizer.tokenize_all()
   let mut found_function = false
   for token in tokens {
@@ -178,7 +178,7 @@ test "tokenize: function value" {
 
 ///|
 test "tokenize: important" {
-  let tokenizer = CssTokenizer::new(".foo { color: red !important; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { color: red !important; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_important = false
   for token in tokens {
@@ -196,21 +196,21 @@ test "tokenize: important" {
 
 ///|
 test "tokenize: media query" {
-  let tokenizer = CssTokenizer::new("@media screen {}")
+  let tokenizer = @css.CssTokenizer::new("@media screen {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, AtKeyword)
 }
 
 ///|
 test "tokenize: keyframes" {
-  let tokenizer = CssTokenizer::new("@keyframes fade {}")
+  let tokenizer = @css.CssTokenizer::new("@keyframes fade {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, AtKeyword)
 }
 
 ///|
 test "tokenize: import" {
-  let tokenizer = CssTokenizer::new("@import \"styles.css\";")
+  let tokenizer = @css.CssTokenizer::new("@import \"styles.css\";")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, AtKeyword)
   assert_eq(tokens[1].token_type, String)
@@ -222,7 +222,7 @@ test "tokenize: import" {
 
 ///|
 test "tokenize: single line comment" {
-  let tokenizer = CssTokenizer::new("/* comment */ .foo {}")
+  let tokenizer = @css.CssTokenizer::new("/* comment */ .foo {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Comment)
 }
@@ -234,7 +234,7 @@ test "tokenize: multi-line comment" {
     #|   a multi-line
     #|   comment */
     #|.foo {}
-  let tokenizer = CssTokenizer::new(source)
+  let tokenizer = @css.CssTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Comment)
 }
@@ -251,7 +251,7 @@ test "tokenize: multiple properties" {
     #|  padding: 10px 20px;
     #|  background-color: #f0f0f0;
     #|}
-  let tokenizer = CssTokenizer::new(source)
+  let tokenizer = @css.CssTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
   assert_true(tokens.length() >= 10)
 }
@@ -264,7 +264,7 @@ test "tokenize: nested media query" {
     #|    width: 100%;
     #|  }
     #|}
-  let tokenizer = CssTokenizer::new(source)
+  let tokenizer = @css.CssTokenizer::new(source)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, AtKeyword)
 }
@@ -275,19 +275,19 @@ test "tokenize: nested media query" {
 
 ///|
 test "highlight: produces tokens" {
-  let tokens = highlight_css(".foo { color: red; }")
+  let tokens = @css.highlight_css(".foo { color: red; }")
   assert_true(tokens.length() >= 4)
 }
 
 ///|
 test "highlight: class selector highlighted" {
-  let tokens = highlight_css(".container {}")
+  let tokens = @css.highlight_css(".container {}")
   assert_true(tokens.length() >= 1)
 }
 
 ///|
 test "highlight: comment highlighted" {
-  let tokens = highlight_css("/* comment */")
+  let tokens = @css.highlight_css("/* comment */")
   assert_eq(tokens.length(), 1)
 }
 
@@ -297,13 +297,13 @@ test "highlight: comment highlighted" {
 
 ///|
 test "html_output: contains spans" {
-  let html = highlight_css_to_html(".foo { color: red; }")
+  let html = @css.highlight_css_to_html(".foo { color: red; }")
   assert_true(html.contains("<span"))
 }
 
 ///|
 test "html_output: handles empty input" {
-  let html = highlight_css_to_html("")
+  let html = @css.highlight_css_to_html("")
   assert_eq(html, "")
 }
 
@@ -313,14 +313,14 @@ test "html_output: handles empty input" {
 
 ///|
 test "edge: unclosed comment" {
-  let tokenizer = CssTokenizer::new("/* unclosed")
+  let tokenizer = @css.CssTokenizer::new("/* unclosed")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Comment)
 }
 
 ///|
 test "edge: empty rule" {
-  let tokenizer = CssTokenizer::new(".foo {}")
+  let tokenizer = @css.CssTokenizer::new(".foo {}")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, ClassSelector)
   assert_eq(tokens[1].token_type, BraceOpen)
@@ -329,7 +329,7 @@ test "edge: empty rule" {
 
 ///|
 test "edge: decimal number" {
-  let tokenizer = CssTokenizer::new(".foo { opacity: 0.5; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { opacity: 0.5; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_number = false
   for token in tokens {
@@ -343,7 +343,7 @@ test "edge: decimal number" {
 
 ///|
 test "edge: percent unit" {
-  let tokenizer = CssTokenizer::new(".foo { width: 50%; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { width: 50%; }")
   let tokens = tokenizer.tokenize_all()
   let mut found_unit = false
   for token in tokens {
@@ -357,7 +357,7 @@ test "edge: percent unit" {
 
 ///|
 test "edge: vendor prefix" {
-  let tokenizer = CssTokenizer::new(".foo { -webkit-transform: none; }")
+  let tokenizer = @css.CssTokenizer::new(".foo { -webkit-transform: none; }")
   let tokens = tokenizer.tokenize_all()
 
   // -webkit-transform should be a property name

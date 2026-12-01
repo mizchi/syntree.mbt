@@ -6,7 +6,7 @@
 // =============================================================================
 
 test "rust: keywords" {
-  let tokenizer = RustTokenizer::new(
+  let tokenizer = @rust.RustTokenizer::new(
     "fn let mut const pub struct enum impl trait",
   )
   let tokens = tokenizer.tokenize_all()
@@ -24,7 +24,7 @@ test "rust: keywords" {
 
 ///|
 test "rust: control flow" {
-  let tokenizer = RustTokenizer::new(
+  let tokenizer = @rust.RustTokenizer::new(
     "if else match loop while for return break continue",
   )
   let tokens = tokenizer.tokenize_all()
@@ -36,7 +36,7 @@ test "rust: control flow" {
 
 ///|
 test "rust: boolean literals" {
-  let tokenizer = RustTokenizer::new("true false")
+  let tokenizer = @rust.RustTokenizer::new("true false")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, Bool)
@@ -45,7 +45,7 @@ test "rust: boolean literals" {
 
 ///|
 test "rust: string literal" {
-  let tokenizer = RustTokenizer::new("\"hello world\"")
+  let tokenizer = @rust.RustTokenizer::new("\"hello world\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, String)
@@ -53,7 +53,7 @@ test "rust: string literal" {
 
 ///|
 test "rust: raw string" {
-  let tokenizer = RustTokenizer::new("r\"raw string\"")
+  let tokenizer = @rust.RustTokenizer::new("r\"raw string\"")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, String)
@@ -61,7 +61,7 @@ test "rust: raw string" {
 
 ///|
 test "rust: raw string with hashes" {
-  let tokenizer = RustTokenizer::new("r#\"contains \" quote\"#")
+  let tokenizer = @rust.RustTokenizer::new("r#\"contains \" quote\"#")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, String)
@@ -69,7 +69,7 @@ test "rust: raw string with hashes" {
 
 ///|
 test "rust: character literal" {
-  let tokenizer = RustTokenizer::new("'a' '\\n' '\\''")
+  let tokenizer = @rust.RustTokenizer::new("'a' '\\n' '\\''")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   for token in tokens {
@@ -79,7 +79,7 @@ test "rust: character literal" {
 
 ///|
 test "rust: lifetime" {
-  let tokenizer = RustTokenizer::new("'a 'static 'lifetime")
+  let tokenizer = @rust.RustTokenizer::new("'a 'static 'lifetime")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   for token in tokens {
@@ -89,7 +89,9 @@ test "rust: lifetime" {
 
 ///|
 test "rust: numbers" {
-  let tokenizer = RustTokenizer::new("123 0x1F 0b101 0o17 1.5 1e10 1_000_000")
+  let tokenizer = @rust.RustTokenizer::new(
+    "123 0x1F 0b101 0o17 1.5 1e10 1_000_000",
+  )
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 7)
   for token in tokens {
@@ -99,7 +101,7 @@ test "rust: numbers" {
 
 ///|
 test "rust: number with suffix" {
-  let tokenizer = RustTokenizer::new("123u32 45i64 1.5f32")
+  let tokenizer = @rust.RustTokenizer::new("123u32 45i64 1.5f32")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   for token in tokens {
@@ -109,7 +111,7 @@ test "rust: number with suffix" {
 
 ///|
 test "rust: type names" {
-  let tokenizer = RustTokenizer::new("String Vec Option Result Box")
+  let tokenizer = @rust.RustTokenizer::new("String Vec Option Result Box")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   for token in tokens {
@@ -119,7 +121,7 @@ test "rust: type names" {
 
 ///|
 test "rust: primitive types" {
-  let tokenizer = RustTokenizer::new("u8 u32 i64 f32 bool str char")
+  let tokenizer = @rust.RustTokenizer::new("u8 u32 i64 f32 bool str char")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 7)
   for token in tokens {
@@ -129,7 +131,7 @@ test "rust: primitive types" {
 
 ///|
 test "rust: identifiers" {
-  let tokenizer = RustTokenizer::new("foo bar_baz _private")
+  let tokenizer = @rust.RustTokenizer::new("foo bar_baz _private")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   for token in tokens {
@@ -139,7 +141,7 @@ test "rust: identifiers" {
 
 ///|
 test "rust: macros" {
-  let tokenizer = RustTokenizer::new("println! vec! format! assert_eq!")
+  let tokenizer = @rust.RustTokenizer::new("println! vec! format! assert_eq!")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 4)
   for token in tokens {
@@ -149,7 +151,7 @@ test "rust: macros" {
 
 ///|
 test "rust: attributes" {
-  let tokenizer = RustTokenizer::new("#[derive(Debug)]")
+  let tokenizer = @rust.RustTokenizer::new("#[derive(Debug)]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Attribute)
@@ -157,7 +159,7 @@ test "rust: attributes" {
 
 ///|
 test "rust: inner attribute" {
-  let tokenizer = RustTokenizer::new("#![allow(unused)]")
+  let tokenizer = @rust.RustTokenizer::new("#![allow(unused)]")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, Attribute)
@@ -165,7 +167,7 @@ test "rust: inner attribute" {
 
 ///|
 test "rust: line comment" {
-  let tokenizer = RustTokenizer::new("// this is a comment")
+  let tokenizer = @rust.RustTokenizer::new("// this is a comment")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, LineComment)
@@ -173,7 +175,7 @@ test "rust: line comment" {
 
 ///|
 test "rust: doc comment" {
-  let tokenizer = RustTokenizer::new("/// documentation")
+  let tokenizer = @rust.RustTokenizer::new("/// documentation")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, DocComment)
@@ -181,7 +183,7 @@ test "rust: doc comment" {
 
 ///|
 test "rust: inner doc comment" {
-  let tokenizer = RustTokenizer::new("//! module documentation")
+  let tokenizer = @rust.RustTokenizer::new("//! module documentation")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, DocComment)
@@ -189,7 +191,7 @@ test "rust: inner doc comment" {
 
 ///|
 test "rust: block comment" {
-  let tokenizer = RustTokenizer::new("/* block comment */")
+  let tokenizer = @rust.RustTokenizer::new("/* block comment */")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, BlockComment)
@@ -197,7 +199,7 @@ test "rust: block comment" {
 
 ///|
 test "rust: nested block comment" {
-  let tokenizer = RustTokenizer::new("/* outer /* inner */ outer */")
+  let tokenizer = @rust.RustTokenizer::new("/* outer /* inner */ outer */")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 1)
   assert_eq(tokens[0].token_type, BlockComment)
@@ -205,7 +207,7 @@ test "rust: nested block comment" {
 
 ///|
 test "rust: arrow operators" {
-  let tokenizer = RustTokenizer::new("-> =>")
+  let tokenizer = @rust.RustTokenizer::new("-> =>")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, Arrow)
@@ -214,7 +216,7 @@ test "rust: arrow operators" {
 
 ///|
 test "rust: double colon" {
-  let tokenizer = RustTokenizer::new("std::collections::HashMap")
+  let tokenizer = @rust.RustTokenizer::new("std::collections::HashMap")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 5)
   assert_eq(tokens[0].token_type, Identifier)
@@ -226,7 +228,7 @@ test "rust: double colon" {
 
 ///|
 test "rust: punctuation" {
-  let tokenizer = RustTokenizer::new("{} [] () ; , . :")
+  let tokenizer = @rust.RustTokenizer::new("{} [] () ; , . :")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 10)
   assert_eq(tokens[0].token_type, BraceOpen)
@@ -243,7 +245,7 @@ test "rust: punctuation" {
 
 ///|
 test "rust: operators" {
-  let tokenizer = RustTokenizer::new("+ - * / % == != < > && ||")
+  let tokenizer = @rust.RustTokenizer::new("+ - * / % == != < > && ||")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 11)
   for token in tokens {
@@ -253,7 +255,7 @@ test "rust: operators" {
 
 ///|
 test "rust: range operators" {
-  let tokenizer = RustTokenizer::new(".. ..= ...")
+  let tokenizer = @rust.RustTokenizer::new(".. ..= ...")
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 3)
   for token in tokens {
@@ -268,7 +270,7 @@ test "rust: range operators" {
 ///|
 test "rust: function definition" {
   let code = "fn main() -> i32 { 0 }"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // fn
   assert_eq(tokens[1].token_type, Identifier) // main
@@ -284,7 +286,7 @@ test "rust: function definition" {
 ///|
 test "rust: struct definition" {
   let code = "pub struct Point { x: f64, y: f64 }"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // pub
   assert_eq(tokens[1].token_type, Keyword) // struct
@@ -294,7 +296,7 @@ test "rust: struct definition" {
 ///|
 test "rust: impl block" {
   let code = "impl MyTrait for MyStruct {}"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // impl
   assert_eq(tokens[1].token_type, TypeName) // MyTrait
@@ -305,7 +307,7 @@ test "rust: impl block" {
 ///|
 test "rust: match expression" {
   let code = "match x { Some(v) => v, None => 0 }"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, ControlFlow) // match
   assert_eq(tokens[1].token_type, Identifier) // x
@@ -314,7 +316,7 @@ test "rust: match expression" {
 ///|
 test "rust: lifetime in function" {
   let code = "fn foo<'a>(x: &'a str) -> &'a str { x }"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Keyword) // fn
   assert_eq(tokens[1].token_type, Identifier) // foo
@@ -325,7 +327,7 @@ test "rust: lifetime in function" {
 ///|
 test "rust: macro invocation" {
   let code = "println!(\"Hello, {}!\", name);"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens[0].token_type, Macro) // println!
   assert_eq(tokens[1].token_type, ParenOpen) // (
@@ -335,7 +337,7 @@ test "rust: macro invocation" {
 ///|
 test "rust: byte string and char" {
   let code = "b\"bytes\" b'x'"
-  let tokenizer = RustTokenizer::new(code)
+  let tokenizer = @rust.RustTokenizer::new(code)
   let tokens = tokenizer.tokenize_all()
   assert_eq(tokens.length(), 2)
   assert_eq(tokens[0].token_type, String)
@@ -349,14 +351,14 @@ test "rust: byte string and char" {
 ///|
 test "rust: highlight produces tokens" {
   let code = "fn main() { println!(\"Hello\"); }"
-  let tokens = highlight_rust(code)
+  let tokens = @rust.highlight_rust(code)
   assert_true(tokens.length() > 0)
 }
 
 ///|
 test "rust: highlight_to_html produces HTML" {
   let code = "let x = 42;"
-  let html = highlight_rust_to_html(code)
+  let html = @rust.highlight_rust_to_html(code)
   assert_true(html.contains("<span"))
   assert_true(html.contains("let"))
   assert_true(html.contains("42"))
